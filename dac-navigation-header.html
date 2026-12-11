@@ -1,0 +1,110 @@
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<!-- Add this block immediately after the opening <body> tag in each DAC HTML file -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>

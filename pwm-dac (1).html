@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4. PWM + Active Low-Pass Filter DAC Simulation &mdash; Glasgow Clyde College &bull; HND Electronics</title>
+  <style>
+    :root {
+      --gcc-dark: #242021;
+      --gcc-cream: #f8f4ee;
+      --gcc-accent: #d97757;
+      --gcc-blue: #2b5b84;
+      --gcc-teal: #2a7b76;
+      --bg-page: #f4f1ec;
+      --card-bg: #ffffff;
+      --border-color: #dcd6ce;
+      --text-main: #242021;
+      --text-muted: #5a5350;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .sub-hero {
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid #3a3436;
+    }
+    .sub-hero h1 { margin: 0 0 0.35rem; font-size: 1.75rem; }
+    .sub-hero p { margin: 0 auto; max-width: 800px; color: #d6cfc7; font-size: 0.96rem; }
+
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .panel-title {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      color: var(--gcc-dark);
+      border-bottom: 2px solid var(--gcc-accent);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+    .control-box {
+      background: var(--gcc-cream);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+    }
+    .control-box label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-bottom: 0.45rem;
+    }
+    .control-box label span {
+      font-family: monospace;
+      color: var(--gcc-blue);
+      font-size: 0.92rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gcc-accent);
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+      padding: 0.42rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid #bfb8ae;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--gcc-dark);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      align-items: center;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .btn-coral { background: var(--gcc-accent); color: var(--gcc-dark); }
+    .btn-coral:hover { background: #e88d70; }
+    .btn-preset {
+      background: #eae4dc;
+      color: var(--gcc-dark);
+      border: 1px solid #cfc8be;
+    }
+    .btn-preset:hover {
+      background: var(--gcc-dark);
+      color: var(--gcc-cream);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--gcc-blue);
+      border-radius: 6px;
+      padding: 0.8rem 0.95rem;
+    }
+    .metric-card.coral { border-left-color: var(--gcc-accent); }
+    .metric-card.teal { border-left-color: var(--gcc-teal); }
+    .metric-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-family: monospace;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--gcc-dark);
+      margin-top: 0.2rem;
+    }
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    .svg-wrap {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .plots-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
+
+    .theory-note {
+      background: var(--gcc-cream);
+      border-left: 4px solid var(--gcc-accent);
+      padding: 1rem 1.25rem;
+      border-radius: 5px;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
+
+  <div class="sub-hero">
+    <h1>4. PWM + Active Low-Pass Filter DAC Simulation</h1>
+    <p>Microcontroller digital timer PWM reconstruction: balancing peak-to-peak carrier ripple against step-response settling time.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Controls Panel -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>PWM Timer &amp; Low-Pass Filter Parameters (V<sub>DD</sub> = 3.30 V, 8-Bit Timer)</span>
+        <button class="btn-coral" onclick="toggleStepDemo()">Step Duty Cycle (20% &harr; 80%)</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-box">
+          <label for="regSlider">8-Bit PWM Compare Register (OCR) <span id="regVal">153 / 255 (60.0%)</span></label>
+          <input type="range" id="regSlider" min="0" max="255" step="1" value="153" oninput="render()" />
+        </div>
+
+        <div class="control-box">
+          <label for="fpwmSlider">PWM Carrier Frequency (f<sub>pwm</sub>) <span id="fpwmVal">5.0 kHz</span></label>
+          <input type="range" id="fpwmSlider" min="1.0" max="20.0" step="0.5" value="5.0" oninput="render()" />
+        </div>
+
+        <div class="control-box">
+          <label for="fcSlider">LPF Cutoff Frequency (f<sub>c</sub>) <span id="fcVal">200 Hz</span></label>
+          <input type="range" id="fcSlider" min="50" max="1000" step="10" value="200" oninput="render()" />
+        </div>
+
+        <div class="control-box">
+          <label for="filtOrder">Filter Topology</label>
+          <select id="filtOrder" onchange="render()">
+            <option value="rc1">1st-Order Passive RC Filter (&minus;20 dB/dec)</option>
+            <option value="sk2" selected>2nd-Order Sallen-Key Active LPF (&minus;40 dB/dec)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <strong style="font-size:0.82rem; color:#5a5350; text-transform:uppercase;">Design Trade-Off Presets:</strong>
+        <button class="btn-preset" onclick="applyPreset(153, 10.0, 150, 'sk2')">1. Clean Precision Output (2nd-Order)</button>
+        <button class="btn-preset" onclick="applyPreset(153, 2.0, 400, 'rc1')">2. High Carrier Ripple (1st-Order)</button>
+        <button class="btn-preset" onclick="applyPreset(153, 5.0, 60, 'rc1')">3. Low Ripple / Slow Settling</button>
+        <button class="btn-preset" onclick="applyPreset(153, 15.0, 600, 'sk2')">4. Fast Step Response (15 kHz PWM)</button>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Cards -->
+    <div class="telemetry-grid">
+      <div class="metric-card teal">
+        <div class="metric-title">Average DC Output (V<sub>out</sub>)</div>
+        <div class="metric-val" id="vdcMetric">1.980 V</div>
+        <div class="metric-sub" id="dutySub">Duty Cycle D = 60.0% &times; 3.30 V</div>
+      </div>
+      <div class="metric-card coral">
+        <div class="metric-title">Peak-to-Peak Ripple (&Delta;V<sub>p-p</sub>)</div>
+        <div class="metric-val" id="rippleMetric">5.2 mV</div>
+        <div class="metric-sub" id="rippleLsb">Equivalent to 0.40 LSB (at 8-bit)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Step Settling Time (t<sub>s</sub> to 1%)</div>
+        <div class="metric-val" id="settleMetric">3.7 ms</div>
+        <div class="metric-sub" id="ratioSub">f<sub>pwm</sub> / f<sub>c</sub> ratio = 25.0&times;</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Calculated RC Values (C = 100 nF)</div>
+        <div class="metric-val" id="rcMetric">R = 7.96 k&Omega;</div>
+        <div class="metric-sub">f<sub>c</sub> = 1 / (2&pi;RC)</div>
+      </div>
+    </div>
+
+    <!-- Live ANSI/IEEE 315 Schematic -->
+    <div class="panel">
+      <div class="panel-title">
+        <span id="schemHeader">Live ANSI/IEEE 315 Microcontroller PWM + 2nd-Order Sallen-Key Active LPF Schematic</span>
+        <span style="font-family:monospace; font-size:0.85rem; color:#2b5b84;">1 LSB (8-bit) = 12.89 mV</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="schematicSvg" width="1020" height="275" viewBox="0 0 1020 275" style="max-width:100%; height:auto;"></svg>
+      </div>
+    </div>
+
+    <!-- Synchronised Waveforms -->
+    <div class="plots-grid">
+      <!-- Plot A: Steady-State Carrier & Ripple -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Steady-State Carrier &amp; Magnified Output Ripple (1.0 ms Window)</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:#2b5b84;"></span> Raw MCU Digital PWM Pin (0 V / 3.30 V)</div>
+          <div class="legend-item"><span class="swatch" style="background:#2a7b76;"></span> Filtered Analogue V<sub>out</sub>(t)</div>
+          <div class="legend-item"><span class="swatch" style="background:#d97757;"></span> 10&times; Magnified AC Ripple Around V<sub>DC</sub></div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="rippleSvg" width="1060" height="255" viewBox="0 0 1060 255" style="max-width:100%; height:auto;"></svg>
+        </div>
+      </div>
+
+      <!-- Plot B: Step Response (20% -> 80% Duty Cycle) -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Transient Step Response: Duty Cycle Jump from 20% (0.66 V) &rarr; 80% (2.64 V) over 12 ms</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:#d97757; border-bottom:2px dashed #d97757;"></span> Target Step Voltage</div>
+          <div class="legend-item"><span class="swatch" style="background:#2a7b76;"></span> Filtered Output Step Trajectory (Showing Settling Time t<sub>s</sub>)</div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="stepSvg" width="1060" height="245" viewBox="0 0 1060 245" style="max-width:100%; height:auto;"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="theory-note">
+      <strong>The Fundamental PWM DAC Design Trade-Off:</strong> A PWM signal of amplitude <em>V<sub>DD</sub></em> and duty cycle <code>D = OCR / (2<sup>N</sup> &minus; 1)</code> has a DC average of <code>V<sub>DC</sub> = D &middot; V<sub>DD</sub></code> plus AC harmonics at multiples of <em>f<sub>pwm</sub></em>. Lowering the filter cutoff frequency <em>f<sub>c</sub></em> suppresses carrier ripple (&Delta;<em>V<sub>p-p</sub></em>) so ripple stays below <code>&frac12; LSB</code>, but increases the filter time constant (&tau; = 1 / 2&pi;<em>f<sub>c</sub></em>), slowing down step-response settling time. Upgrading from a 1st-order RC filter (&minus;20 dB/dec) to a 2nd-order Sallen-Key active filter (&minus;40 dB/dec) achieves far lower ripple for the same settling speed.
+    </div>
+
+  </div>
+
+  <footer>
+    Glasgow Clyde College &bull; HND Electronic Engineering &bull; PWM + Active Low-Pass Filter DAC Simulation
+  </footer>
+
+  <script>
+    const vdd = 3.30;
+    const capUf = 0.1; // 100 nF = 0.1 uF
+    let stepHigh = true;
+
+    function applyPreset(ocr, fpwm, fc, order) {
+      document.getElementById("regSlider").value = ocr;
+      document.getElementById("fpwmSlider").value = fpwm;
+      document.getElementById("fcSlider").value = fc;
+      document.getElementById("filtOrder").value = order;
+      render();
+    }
+
+    function toggleStepDemo() {
+      stepHigh = !stepHigh;
+      document.getElementById("regSlider").value = stepHigh ? 204 : 51; // 80% vs 20%
+      render();
+    }
+
+    function render() {
+      const ocr = parseInt(document.getElementById("regSlider").value, 10);
+      const fpwmKhz = parseFloat(document.getElementById("fpwmSlider").value);
+      const fcHz = parseFloat(document.getElementById("fcSlider").value);
+      const order = document.getElementById("filtOrder").value;
+
+      const duty = ocr / 255.0;
+      const vdc = duty * vdd;
+      const fpwmHz = fpwmKhz * 1000.0;
+      const ratio = fpwmHz / fcHz;
+
+      // Component value for C = 100 nF
+      const rKohm = 1000.0 / (2 * Math.PI * fcHz * capUf); // in kOhm
+
+      // Estimate steady-state peak-to-peak ripple
+      // Exact 1st-order RC peak-to-peak ripple for PWM: Vdd * D * (1 - D) / (fpwm * RC) = Vdd * D * (1 - D) * 2*pi * (fc / fpwm)
+      const baseRipple = vdd * duty * (1.0 - duty) * (2 * Math.PI / ratio);
+      const rippleV = order === "rc1"
+        ? baseRipple
+        : baseRipple / Math.sqrt(1.0 + Math.pow(ratio, 2));
+
+      const vlsb8 = vdd / 256.0;
+      const rippleLsb = rippleV / vlsb8;
+
+      // 1% settling time estimate
+      const tauMs = 1000.0 / (2 * Math.PI * fcHz);
+      const settleMs = order === "rc1" ? 4.6 * tauMs : 4.8 * tauMs;
+
+      document.getElementById("regVal").textContent = `${ocr} / 255 (${(duty * 100).toFixed(1)}%)`;
+      document.getElementById("fpwmVal").textContent = `${fpwmKhz.toFixed(1)} kHz`;
+      document.getElementById("fcVal").textContent = `${fcHz.toFixed(0)} Hz`;
+
+      document.getElementById("vdcMetric").textContent = `${vdc.toFixed(3)} V`;
+      document.getElementById("dutySub").textContent = `Duty Cycle D = ${(duty * 100).toFixed(1)}% × 3.30 V`;
+      document.getElementById("rippleMetric").textContent =
+        rippleV >= 0.1 ? `${(rippleV * 1000).toFixed(1)} mV` : `${(rippleV * 1000).toFixed(2)} mV`;
+      document.getElementById("rippleLsb").textContent =
+        `Equivalent to ${rippleLsb.toFixed(2)} LSB ${rippleLsb <= 0.5 ? "(< ½ LSB ✓)" : "(> ½ LSB ⚠)"}`;
+      document.getElementById("settleMetric").textContent = `${settleMs.toFixed(2)} ms`;
+      document.getElementById("ratioSub").textContent = `fpwm / fc ratio = ${ratio.toFixed(1)}×`;
+      document.getElementById("rcMetric").textContent = `R = ${rKohm.toFixed(2)} kΩ`;
+
+      document.getElementById("schemHeader").textContent = order === "rc1"
+        ? "Live ANSI/IEEE 315 Microcontroller PWM + 1st-Order Passive RC Filter Schematic"
+        : "Live ANSI/IEEE 315 Microcontroller PWM + 2nd-Order Sallen-Key Active LPF Schematic";
+
+      drawSchematic(order, rKohm, duty, fpwmKhz, fcHz, vdc);
+      drawRipplePlot(duty, fpwmKhz, fcHz, order, vdc);
+      drawStepPlot(fcHz, order);
+    }
+
+    function drawResistorH(x, y, label) {
+      return `
+        <polyline points="${x},${y} ${x+10},${y} ${x+15},${y-8} ${x+24},${y+8} ${x+33},${y-8} ${x+42},${y+8} ${x+51},${y-8} ${x+60},${y+8} ${x+65},${y} ${x+75},${y}"
+                  fill="none" stroke="#242021" stroke-width="2.3"/>
+        <text x="${x+37}" y="${y-13}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#242021">${label}</text>
+      `;
+    }
+
+    function drawCapV(x, y, label) {
+      return `
+        <line x1="${x}" y1="${y}" x2="${x}" y2="${y+24}" stroke="#242021" stroke-width="2.2"/>
+        <line x1="${x-14}" y1="${y+24}" x2="${x+14}" y2="${y+24}" stroke="#242021" stroke-width="2.6"/>
+        <line x1="${x-14}" y1="${y+32}" x2="${x+14}" y2="${y+32}" stroke="#242021" stroke-width="2.6"/>
+        <line x1="${x}" y1="${y+32}" x2="${x}" y2="${y+56}" stroke="#242021" stroke-width="2.2"/>
+        <line x1="${x-10}" y1="${y+56}" x2="${x+10}" y2="${y+56}" stroke="#242021" stroke-width="2"/>
+        <text x="${x+18}" y="${y+32}" font-family="monospace" font-size="11" font-weight="bold" fill="#242021">${label}</text>
+      `;
+    }
+
+    function drawSchematic(order, rKohm, duty, fpwmKhz, fcHz, vdc) {
+      const svg = document.getElementById("schematicSvg");
+      const rTxt = `R=${rKohm.toFixed(1)}k`;
+
+      const mcuBlock = `
+        <rect x="25" y="75" width="165" height="115" rx="8" fill="#242021"/>
+        <text x="107" y="102" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#c8c0b8">MICROCONTROLLER</text>
+        <text x="107" y="122" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#f8f4ee">PWM Timer Pin</text>
+        <text x="107" y="144" text-anchor="middle" font-family="monospace" font-size="11" fill="#d97757">D = ${(duty*100).toFixed(1)}%</text>
+        <text x="107" y="162" text-anchor="middle" font-family="monospace" font-size="11" fill="#2a7b76">fpwm = ${fpwmKhz.toFixed(1)} kHz</text>
+        <line x1="190" y1="132" x2="255" y2="132" stroke="#2b5b84" stroke-width="2.6"/>
+      `;
+
+      const outBox = `
+        <rect x="835" y="97" width="160" height="70" rx="8" fill="#242021"/>
+        <text x="915" y="120" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#c8c0b8">FILTERED Vout</text>
+        <text x="915" y="148" text-anchor="middle" font-family="monospace" font-size="18" font-weight="bold" fill="#2a7b76">${vdc.toFixed(3)} V</text>
+      `;
+
+      if (order === "rc1") {
+        svg.innerHTML = `
+          <rect x="10" y="10" width="1000" height="255" rx="8" fill="#ffffff" stroke="#e4dfd7"/>
+          ${mcuBlock}
+          ${drawResistorH(255, 132, rTxt)}
+          <line x1="330" y1="132" x2="465" y2="132" stroke="#242021" stroke-width="2.4"/>
+          <circle cx="465" cy="132" r="4" fill="#242021"/>
+          ${drawCapV(465, 132, "C=100nF")}
+
+          <!-- Unity Buffer Op-Amp -->
+          <line x1="465" y1="132" x2="575" y2="132" stroke="#2a7b76" stroke-width="2.5"/>
+          <polygon points="575,92 575,172 665,132" fill="#f8f4ee" stroke="#242021" stroke-width="2.6"/>
+          <text x="588" y="124" font-family="monospace" font-size="14" font-weight="bold">+</text>
+          <text x="588" y="157" font-family="monospace" font-size="14" font-weight="bold">&minus;</text>
+          <text x="615" y="136" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#5a5350">BUFFER</text>
+
+          <line x1="575" y1="152" x2="555" y2="152" stroke="#242021" stroke-width="2"/>
+          <line x1="555" y1="152" x2="555" y2="195" stroke="#242021" stroke-width="2"/>
+          <line x1="555" y1="195" x2="685" y2="195" stroke="#242021" stroke-width="2"/>
+          <line x1="685" y1="195" x2="685" y2="132" stroke="#242021" stroke-width="2"/>
+          <circle cx="685" cy="132" r="3.5" fill="#242021"/>
+
+          <line x1="665" y1="132" x2="835" y2="132" stroke="#2a7b76" stroke-width="2.6"/>
+          ${outBox}
+        `;
+      } else {
+        svg.innerHTML = `
+          <rect x="10" y="10" width="1000" height="255" rx="8" fill="#ffffff" stroke="#e4dfd7"/>
+          ${mcuBlock}
+
+          <!-- R1 -->
+          ${drawResistorH(255, 132, rTxt)}
+          <line x1="330" y1="132" x2="385" y2="132" stroke="#242021" stroke-width="2.4"/>
+          <circle cx="385" cy="132" r="4" fill="#242021"/>
+
+          <!-- Feedback Cap C1 from Node 1 to Op-Amp Output -->
+          <line x1="385" y1="132" x2="385" y2="55" stroke="#2b5b84" stroke-width="2"/>
+          <line x1="385" y1="55" x2="515" y2="55" stroke="#2b5b84" stroke-width="2"/>
+          <line x1="515" y1="43" x2="515" y2="67" stroke="#2b5b84" stroke-width="2.6"/>
+          <line x1="523" y1="43" x2="523" y2="67" stroke="#2b5b84" stroke-width="2.6"/>
+          <text x="519" y="36" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#2b5b84">C1=100nF</text>
+          <line x1="523" y1="55" x2="735" y2="55" stroke="#2b5b84" stroke-width="2"/>
+          <line x1="735" y1="55" x2="735" y2="132" stroke="#2b5b84" stroke-width="2"/>
+          <circle cx="735" cy="132" r="4" fill="#242021"/>
+
+          <!-- R2 -->
+          ${drawResistorH(385, 132, rTxt)}
+          <line x1="460" y1="132" x2="520" y2="132" stroke="#242021" stroke-width="2.4"/>
+          <circle cx="520" cy="132" r="4" fill="#242021"/>
+
+          <!-- C2 to GND -->
+          ${drawCapV(520, 132, "C2=100nF")}
+
+          <!-- Sallen-Key Op-Amp -->
+          <line x1="520" y1="132" x2="615" y2="132" stroke="#2a7b76" stroke-width="2.5"/>
+          <polygon points="615,92 615,172 705,132" fill="#f8f4ee" stroke="#242021" stroke-width="2.6"/>
+          <text x="628" y="124" font-family="monospace" font-size="14" font-weight="bold">+</text>
+          <text x="628" y="157" font-family="monospace" font-size="14" font-weight="bold">&minus;</text>
+          <text x="655" y="136" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="bold" fill="#5a5350">SALLEN-KEY</text>
+
+          <line x1="615" y1="152" x2="595" y2="152" stroke="#242021" stroke-width="2"/>
+          <line x1="595" y1="152" x2="595" y2="195" stroke="#242021" stroke-width="2"/>
+          <line x1="595" y1="195" x2="735" y2="195" stroke="#242021" stroke-width="2"/>
+          <line x1="735" y1="195" x2="735" y2="132" stroke="#242021" stroke-width="2"/>
+
+          <line x1="705" y1="132" x2="835" y2="132" stroke="#2a7b76" stroke-width="2.6"/>
+          ${outBox}
+        `;
+      }
+    }
+
+    function drawRipplePlot(duty, fpwmKhz, fcHz, order, vdc) {
+      const svg = document.getElementById("rippleSvg");
+      const W = 1060, H = 255;
+      const padL = 62, padR = 25, padT = 20, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const tWinMs = 1.0;
+      const TpwmMs = 1.0 / fpwmKhz;
+      const vToY = (v) => padT + plotH - (v / 3.5) * plotH;
+
+      const N = 1200;
+      const dtMs = tWinMs / N;
+      const dtSec = dtMs / 1000.0;
+      const alpha = (2 * Math.PI * fcHz * dtSec) / (1 + 2 * Math.PI * fcHz * dtSec);
+
+      let y1 = vdc, y2 = vdc;
+      // Warm up filter for 8 cycles so steady-state ripple is exact
+      const warmSteps = Math.round((8 * TpwmMs) / dtMs);
+      for (let i = -warmSteps; i < 0; i++) {
+        const t = (i * dtMs + 100 * TpwmMs) % TpwmMs;
+        const pwmV = t < duty * TpwmMs ? vdd : 0;
+        y1 += alpha * (pwmV - y1);
+        y2 += alpha * (y1 - y2);
+      }
+
+      let pwmPts = [];
+      let filtPts = [];
+      let magPts = [];
+
+      for (let i = 0; i <= N; i++) {
+        const t = i * dtMs;
+        const phaseT = t % TpwmMs;
+        const pwmV = phaseT < duty * TpwmMs ? vdd : 0;
+        y1 += alpha * (pwmV - y1);
+        y2 += alpha * (y1 - y2);
+
+        const outV = order === "rc1" ? y1 : y2;
+        const magV = Math.max(0, Math.min(3.5, vdc + (outV - vdc) * 10.0));
+
+        const x = padL + (t / tWinMs) * plotW;
+        pwmPts.push(`${x.toFixed(1)},${vToY(pwmV).toFixed(1)}`);
+        filtPts.push(`${x.toFixed(1)},${vToY(outV).toFixed(1)}`);
+        magPts.push(`${x.toFixed(1)},${vToY(magV).toFixed(1)}`);
+      }
+
+      let gridHtml = "";
+      for (let v = 0; v <= 3.3; v += 1.1) {
+        const y = vToY(v);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#5a5350">${v.toFixed(1)} V</text>`;
+      }
+      for (let m = 0; m <= 10; m++) {
+        const gx = padL + (m / 10) * plotW;
+        gridHtml += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${gx}" y="${H - 12}" text-anchor="middle" font-family="monospace" font-size="11" fill="#5a5350">${(m * 0.1).toFixed(1)} ms</text>`;
+      }
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+
+        <polyline points="${pwmPts.join(" ")}" fill="none" stroke="#2b5b84" stroke-width="1.3" opacity="0.55"/>
+        <polyline points="${magPts.join(" ")}" fill="none" stroke="#d97757" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <polyline points="${filtPts.join(" ")}" fill="none" stroke="#2a7b76" stroke-width="3"/>
+      `;
+    }
+
+    function drawStepPlot(fcHz, order) {
+      const svg = document.getElementById("stepSvg");
+      const W = 1060, H = 245;
+      const padL = 62, padR = 25, padT = 20, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const tWinMs = 12.0;
+      const tStepMs = 1.5;
+      const vLow = 0.20 * vdd; // 0.66 V
+      const vHigh = 0.80 * vdd; // 2.64 V
+      const vToY = (v) => padT + plotH - (v / 3.3) * plotH;
+
+      const N = 800;
+      const dtMs = tWinMs / N;
+      const dtSec = dtMs / 1000.0;
+      const alpha = (2 * Math.PI * fcHz * dtSec) / (1 + 2 * Math.PI * fcHz * dtSec);
+
+      let y1 = vLow, y2 = vLow;
+      let targetPts = [];
+      let respPts = [];
+
+      for (let i = 0; i <= N; i++) {
+        const t = i * dtMs;
+        const target = t < tStepMs ? vLow : vHigh;
+        y1 += alpha * (target - y1);
+        y2 += alpha * (y1 - y2);
+
+        const outV = order === "rc1" ? y1 : y2;
+        const x = padL + (t / tWinMs) * plotW;
+        targetPts.push(`${x.toFixed(1)},${vToY(target).toFixed(1)}`);
+        respPts.push(`${x.toFixed(1)},${vToY(outV).toFixed(1)}`);
+      }
+
+      let gridHtml = "";
+      for (let v = 0; v <= 3.3; v += 1.1) {
+        const y = vToY(v);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#5a5350">${v.toFixed(1)} V</text>`;
+      }
+      for (let m = 0; m <= 12; m += 2) {
+        const gx = padL + (m / 12) * plotW;
+        gridHtml += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${gx}" y="${H - 12}" text-anchor="middle" font-family="monospace" font-size="11" fill="#5a5350">${m} ms</text>`;
+      }
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+
+        <polyline points="${targetPts.join(" ")}" fill="none" stroke="#d97757" stroke-width="2" stroke-dasharray="6,4"/>
+        <polyline points="${respPts.join(" ")}" fill="none" stroke="#2a7b76" stroke-width="3"/>
+      `;
+    }
+
+    render();
+  </script>
+
+</body>
+</html>

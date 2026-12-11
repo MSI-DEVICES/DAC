@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. Segmented / Thermometer-Coded DAC Simulation &mdash; Glasgow Clyde College &bull; HND Electronics</title>
+  <style>
+    :root {
+      --gcc-dark: #242021;
+      --gcc-cream: #f8f4ee;
+      --gcc-accent: #d97757;
+      --gcc-blue: #2b5b84;
+      --gcc-teal: #2a7b76;
+      --bg-page: #f4f1ec;
+      --card-bg: #ffffff;
+      --border-color: #dcd6ce;
+      --text-main: #242021;
+      --text-muted: #5a5350;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .sub-hero {
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid #3a3436;
+    }
+    .sub-hero h1 { margin: 0 0 0.35rem; font-size: 1.75rem; }
+    .sub-hero p { margin: 0 auto; max-width: 800px; color: #d6cfc7; font-size: 0.96rem; }
+
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .panel-title {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      color: var(--gcc-dark);
+      border-bottom: 2px solid var(--gcc-accent);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.1rem;
+      align-items: center;
+    }
+    .control-box {
+      background: var(--gcc-cream);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+    }
+    .control-box label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 0.45rem;
+    }
+    .control-box label span {
+      font-family: monospace;
+      color: var(--gcc-blue);
+      font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gcc-accent);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .btn-dark { background: var(--gcc-dark); color: var(--gcc-cream); }
+    .btn-dark:hover { background: #3b3537; }
+    .btn-coral { background: var(--gcc-accent); color: var(--gcc-dark); }
+    .btn-coral:hover { background: #e88d70; }
+    .btn-teal { background: var(--gcc-teal); color: #fff; }
+    .btn-teal:hover { background: #21635f; }
+    .btn-code {
+      background: #eae4dc;
+      color: var(--gcc-dark);
+      border: 1px solid #cfc8be;
+      padding: 0.4rem 0.68rem;
+    }
+    .btn-code.active {
+      background: var(--gcc-blue);
+      color: #fff;
+      border-color: var(--gcc-blue);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--gcc-blue);
+      border-radius: 6px;
+      padding: 0.8rem 0.95rem;
+    }
+    .metric-card.coral { border-left-color: var(--gcc-accent); }
+    .metric-card.teal { border-left-color: var(--gcc-teal); }
+    .metric-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-family: monospace;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gcc-dark);
+      margin-top: 0.2rem;
+    }
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .arch-box {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+    .arch-header {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sources-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+      flex-wrap: wrap;
+    }
+    .src-cell {
+      border: 2px solid #cfc8be;
+      border-radius: 6px;
+      padding: 0.55rem 0.65rem;
+      text-align: center;
+      min-width: 68px;
+      background: #fff;
+      transition: 0.2s;
+    }
+    .src-cell.on-bin {
+      background: #fde8e0;
+      border-color: var(--gcc-accent);
+    }
+    .src-cell.on-therm {
+      background: #e1f0e8;
+      border-color: var(--gcc-teal);
+    }
+    .src-name {
+      font-family: monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .src-weight {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin: 0.2rem 0;
+    }
+    .src-state {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .svg-wrap {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
+
+    .theory-note {
+      background: var(--gcc-cream);
+      border-left: 4px solid var(--gcc-teal);
+      padding: 1rem 1.25rem;
+      border-radius: 5px;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
+
+  <div class="sub-hero">
+    <h1>3. Segmented / Thermometer-Coded DAC Simulation</h1>
+    <p>Side-by-side comparison of Pure Binary Switching vs. Thermometer-Decoded Current Sources: eliminating major-carry glitches and guaranteeing strict monotonicity.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Controls Panel -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Code Transition &amp; Switch-Skew Controls</span>
+        <div>
+          <button class="btn-dark" onclick="stepCode(-1)">&minus;1 LSB</button>
+          <button class="btn-dark" onclick="stepCode(1)">+1 LSB</button>
+          <button class="btn-coral" onclick="triggerMajorCarry()">Trigger Major-Carry (011 &harr; 100)</button>
+          <button class="btn-teal" onclick="runFullRamp()">Animate Full Staircase Ramp</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-box">
+          <label for="skewSlider">Bit Switch Timing Skew (&Delta;t<sub>skew</sub>) <span id="skewVal">12 ns</span></label>
+          <input type="range" id="skewSlider" min="0" max="20" step="1" value="12" oninput="render()" />
+          <div style="font-size:0.78rem; color:#5a5350; margin-top:0.25rem;">
+            Models lower bits turning OFF slightly before MSB turns ON.
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label>Select 3-Bit Input Code (000<sub>2</sub> to 111<sub>2</sub>)</label>
+          <div class="btn-row" id="codeButtons" style="margin-top:0.2rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telemetry Cards -->
+    <div class="telemetry-grid">
+      <div class="metric-card">
+        <div class="metric-title">Active Code Transition</div>
+        <div class="metric-val" id="transMetric">011<sub>2</sub> (3) &rarr; 100<sub>2</sub> (4)</div>
+        <div class="metric-sub" id="transNote">Major-carry boundary!</div>
+      </div>
+      <div class="metric-card coral">
+        <div class="metric-title">Binary Sources Switched</div>
+        <div class="metric-val" id="binSwitchMetric">3 Switches Flip</div>
+        <div class="metric-sub">b2 ON (+4I), b1 OFF (&minus;2I), b0 OFF (&minus;1I)</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-title">Thermometer Sources Switched</div>
+        <div class="metric-val" id="thermSwitchMetric">1 Source Turns ON</div>
+        <div class="metric-sub">T1..T3 stay ON; only T4 adds (+1I)</div>
+      </div>
+      <div class="metric-card coral">
+        <div class="metric-title">Peak Binary Glitch Error</div>
+        <div class="metric-val" id="glitchMetric">&minus;3.0 LSB Dip</div>
+        <div class="metric-sub">Thermometer glitch = 0.0 LSB (Monotonic)</div>
+      </div>
+    </div>
+
+    <!-- Live Current Source Cells Comparison -->
+    <div class="compare-grid">
+      <!-- Left: Binary Current Sources -->
+      <div class="arch-box">
+        <div class="arch-header">
+          <span>Pure Binary-Weighted Current Cells (3 Sources)</span>
+          <span style="font-family:monospace; color:#b83b2b; font-size:0.85rem;" id="binWordLabel">b2 b1 b0 = 100</span>
+        </div>
+        <div class="sources-row" id="binaryCells"></div>
+        <div style="font-size:0.83rem; color:#5a5350; text-align:center;">
+          Weights scale by powers of 2 (<code>4I, 2I, 1I</code>). Increasing the code often requires turning <strong>OFF</strong> large lower-bit sources while turning <strong>ON</strong> an upper bit.
+        </div>
+      </div>
+
+      <!-- Right: Thermometer Current Sources -->
+      <div class="arch-box">
+        <div class="arch-header">
+          <span>Thermometer-Decoded Current Cells (2<sup>3</sup>&minus;1 = 7 Equal Sources)</span>
+          <span style="font-family:monospace; color:#1b5e3a; font-size:0.85rem;" id="thermWordLabel">0001111</span>
+        </div>
+        <div class="sources-row" id="thermCells"></div>
+        <div style="font-size:0.83rem; color:#5a5350; text-align:center;">
+          All 7 sources have identical weight (<code>1I</code>). As code rises, sources turn ON sequentially and <strong>never turn off</strong> during upward steps.
+        </div>
+      </div>
+    </div>
+
+    <!-- Time-Domain Switching Waveform -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Real-Time Switching Output Waveform (Showing Last Transition)</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><span class="swatch" style="background:#d97757;"></span> Pure Binary DAC Output (Suffers Major-Carry Glitch)</div>
+        <div class="legend-item"><span class="swatch" style="background:#2a7b76;"></span> Segmented / Thermometer DAC Output (Glitch-Free &amp; Monotonic)</div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="glitchSvg" width="1060" height="275" viewBox="0 0 1060 275" style="max-width:100%; height:auto;"></svg>
+      </div>
+    </div>
+
+    <!-- Engineering Explanation -->
+    <div class="theory-note">
+      <strong>Why Practical High-Resolution DACs Use Segmented Architectures:</strong> A pure 16-bit thermometer DAC would require <code>2<sup>16</sup> &minus; 1 = 65,535</code> individual current sources and routing wires—far too large for a silicon die. Instead, modern audio and RF DACs use a <strong>Segmented Architecture</strong>: the upper 4 to 6 MSBs are thermometer-decoded (where switching glitch energy and resistor mismatch errors are largest), while the lower LSBs use a compact R-2R or binary-weighted sub-DAC.
+    </div>
+
+  </div>
+
+  <footer>
+    Glasgow Clyde College &bull; HND Electronic Engineering &bull; Segmented &amp; Thermometer-Coded DAC Simulation
+  </footer>
+
+  <script>
+    let prevCode = 3; // 011
+    let currCode = 4; // 100
+    let rampTimer = null;
+
+    function initCodeButtons() {
+      const wrap = document.getElementById("codeButtons");
+      wrap.innerHTML = "";
+      for (let c = 0; c <= 7; c++) {
+        const bin = c.toString(2).padStart(3, "0");
+        const btn = document.createElement("button");
+        btn.className = "btn-code" + (c === currCode ? " active" : "");
+        btn.textContent = `${bin} (${c})`;
+        btn.onclick = () => selectCode(c);
+        wrap.appendChild(btn);
+      }
+    }
+
+    function selectCode(newCode) {
+      if (rampTimer) {
+        clearInterval(rampTimer);
+        rampTimer = null;
+      }
+      prevCode = currCode;
+      currCode = Math.max(0, Math.min(7, newCode));
+      render();
+    }
+
+    function stepCode(delta) {
+      const next = (currCode + delta + 8) % 8;
+      selectCode(next);
+    }
+
+    function triggerMajorCarry() {
+      if (rampTimer) {
+        clearInterval(rampTimer);
+        rampTimer = null;
+      }
+      if (currCode === 3) {
+        prevCode = 3;
+        currCode = 4;
+      } else {
+        prevCode = 4;
+        currCode = 3;
+      }
+      render();
+    }
+
+    function runFullRamp() {
+      if (rampTimer) {
+        clearInterval(rampTimer);
+        rampTimer = null;
+        return;
+      }
+      prevCode = 0;
+      currCode = 0;
+      render();
+      rampTimer = setInterval(() => {
+        if (currCode >= 7) {
+          clearInterval(rampTimer);
+          rampTimer = null;
+          return;
+        }
+        prevCode = currCode;
+        currCode++;
+        render();
+      }, 650);
+    }
+
+    function render() {
+      initCodeButtons();
+      const skewNs = parseInt(document.getElementById("skewSlider").value, 10);
+      document.getElementById("skewVal").textContent = skewNs + " ns";
+
+      const prevBin = prevCode.toString(2).padStart(3, "0");
+      const currBin = currCode.toString(2).padStart(3, "0");
+
+      document.getElementById("transMetric").innerHTML =
+        `${prevBin}<sub>2</sub> (${prevCode}) &rarr; ${currBin}<sub>2</sub> (${currCode})`;
+
+      // Count how many binary bits changed
+      let bitsChanged = 0;
+      let binDesc = [];
+      const weights = [1, 2, 4];
+      for (let b = 2; b >= 0; b--) {
+        const pBit = (prevCode >> b) & 1;
+        const cBit = (currCode >> b) & 1;
+        if (pBit !== cBit) {
+          bitsChanged++;
+          binDesc.push(`b${b} ${cBit ? "ON (+" + weights[b] + "I)" : "OFF (−" + weights[b] + "I)"}`);
+        }
+      }
+      document.getElementById("binSwitchMetric").textContent =
+        bitsChanged === 0 ? "0 Switches Flip" : `${bitsChanged} Switch${bitsChanged > 1 ? "es" : ""} Flip`;
+      document.getElementById("binWordLabel").textContent = `b2 b1 b0 = ${currBin}`;
+
+      // Calculate worst-case intermediate glitch code during skew window
+      // Assume bits turning OFF (1 -> 0) switch faster than bits turning ON (0 -> 1)
+      let intermediateCode = 0;
+      for (let b = 0; b < 3; b++) {
+        const pBit = (prevCode >> b) & 1;
+        const cBit = (currCode >> b) & 1;
+        if (pBit === 1 && cBit === 1) intermediateCode |= (1 << b);
+      }
+      const glitchDelta = skewNs > 0 ? (intermediateCode - Math.min(prevCode, currCode)) : 0;
+
+      const isMajorCarry = (prevCode === 3 && currCode === 4) || (prevCode === 4 && currCode === 3);
+      document.getElementById("transNote").textContent = isMajorCarry
+        ? "Major-carry boundary (all 3 bits flip)!"
+        : (binDesc.length ? binDesc.join(", ") : "Steady DC hold state");
+
+      const thermDelta = currCode - prevCode;
+      document.getElementById("thermSwitchMetric").textContent =
+        thermDelta === 0
+          ? "0 Sources Change"
+          : `${Math.abs(thermDelta)} Source${Math.abs(thermDelta) > 1 ? "s" : ""} ${thermDelta > 0 ? "Turns ON" : "Turns OFF"}`;
+
+      document.getElementById("glitchMetric").textContent =
+        glitchDelta < 0 && skewNs > 0
+          ? `${glitchDelta.toFixed(1)} LSB Dip (to ${intermediateCode.toString(2).padStart(3, "0")})`
+          : "0.0 LSB (No Dip)";
+
+      // Render Binary Current Cells
+      const binWrap = document.getElementById("binaryCells");
+      binWrap.innerHTML = "";
+      [2, 1, 0].forEach((b) => {
+        const isOn = ((currCode >> b) & 1) === 1;
+        const w = 1 << b;
+        binWrap.innerHTML += `
+          <div class="src-cell ${isOn ? "on-bin" : ""}">
+            <div class="src-name">Bit b<sub>${b}</sub></div>
+            <div class="src-weight">${w} I</div>
+            <div class="src-state" style="color:${isOn ? "#b83b2b" : "#6e6763"};">${isOn ? "ON" : "OFF"}</div>
+          </div>
+        `;
+      });
+
+      // Render 7 Thermometer Current Cells
+      const thermWrap = document.getElementById("thermCells");
+      thermWrap.innerHTML = "";
+      let thermBits = "";
+      for (let t = 7; t >= 1; t--) {
+        const isOn = currCode >= t;
+        thermBits += isOn ? "1" : "0";
+      }
+      document.getElementById("thermWordLabel").textContent = thermBits;
+
+      for (let t = 1; t <= 7; t++) {
+        const isOn = currCode >= t;
+        thermWrap.innerHTML += `
+          <div class="src-cell ${isOn ? "on-therm" : ""}">
+            <div class="src-name">T<sub>${t}</sub></div>
+            <div class="src-weight">1 I</div>
+            <div class="src-state" style="color:${isOn ? "#1b5e3a" : "#6e6763"};">${isOn ? "ON" : "OFF"}</div>
+          </div>
+        `;
+      }
+
+      drawGlitchWaveform(prevCode, currCode, intermediateCode, skewNs);
+    }
+
+    function drawGlitchWaveform(c1, c2, cMid, skewNs) {
+      const svg = document.getElementById("glitchSvg");
+      const W = 1060, H = 275;
+      const padL = 70, padR = 30, padT = 24, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const levelToY = (lvl) => padT + plotH - (lvl / 7.5) * plotH;
+
+      let gridHtml = "";
+      for (let lvl = 0; lvl <= 7; lvl++) {
+        const y = levelToY(lvl);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#5a5350">${lvl} LSB (${lvl.toString(2).padStart(3, "0")})</text>`;
+      }
+
+      const tSwitchX = padL + plotW * 0.42;
+      const skewPx = skewNs * 7.5; // visual width of skew window
+
+      const y1 = levelToY(c1);
+      const y2 = levelToY(c2);
+      const yMid = levelToY(cMid);
+
+      // Thermometer waveform: clean monotonic step at tSwitchX
+      const thermPts = `
+        ${padL},${y1}
+        ${tSwitchX},${y1}
+        ${tSwitchX + 6},${y2}
+        ${padL + plotW},${y2}
+      `;
+
+      // Binary waveform: drops/jumps to cMid during skewPx if cMid != c1 and skewNs > 0
+      let binPts = "";
+      let glitchCallout = "";
+      if (skewNs > 0 && cMid !== c1 && cMid !== c2) {
+        binPts = `
+          ${padL},${y1}
+          ${tSwitchX},${y1}
+          ${tSwitchX + 4},${yMid}
+          ${tSwitchX + 4 + skewPx},${yMid}
+          ${tSwitchX + 10 + skewPx},${y2}
+          ${padL + plotW},${y2}
+        `;
+        const midX = tSwitchX + 4 + skewPx / 2;
+        glitchCallout = `
+          <rect x="${tSwitchX}" y="${padT}" width="${skewPx + 8}" height="${plotH}" fill="#d97757" opacity="0.14"/>
+          <circle cx="${midX}" cy="${yMid}" r="5" fill="#b83b2b"/>
+          <text x="${midX + 12}" y="${Math.min(padT + plotH - 8, yMid + 4)}" font-family="monospace" font-size="11" font-weight="bold" fill="#b83b2b">
+            Glitch Spike to ${cMid} LSB (${cMid.toString(2).padStart(3, "0")}) for ${skewNs} ns!
+          </text>
+        `;
+      } else {
+        binPts = `
+          ${padL},${y1}
+          ${tSwitchX},${y1}
+          ${tSwitchX + 6},${y2}
+          ${padL + plotW},${y2}
+        `;
+      }
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+
+        <line x1="${tSwitchX}" y1="${padT}" x2="${tSwitchX}" y2="${padT + plotH}" stroke="#2b5b84" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="${tSwitchX}" y="${padT - 7}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#2b5b84">Clock Edge (Code Update)</text>
+
+        ${glitchCallout}
+
+        <!-- Binary Output Trace -->
+        <polyline points="${binPts}" fill="none" stroke="#d97757" stroke-width="3.2"/>
+
+        <!-- Thermometer Output Trace -->
+        <polyline points="${thermPts}" fill="none" stroke="#2a7b76" stroke-width="2.6" stroke-dasharray="7,3"/>
+
+        <text x="${padL + plotW / 2}" y="${H - 10}" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021">Time Around Digital Code Transition (ns)</text>
+      `;
+    }
+
+    render();
+  </script>
+
+</body>
+</html>

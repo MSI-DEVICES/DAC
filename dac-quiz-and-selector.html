@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAC Topology Selector &amp; HND Self-Assessment Quiz &mdash; Glasgow Clyde College &bull; HND Electronics</title>
+  <style>
+    :root {
+      --gcc-dark: #242021;
+      --gcc-cream: #f8f4ee;
+      --gcc-accent: #d97757;
+      --gcc-blue: #2b5b84;
+      --gcc-teal: #2a7b76;
+      --bg-page: #f4f1ec;
+      --card-bg: #ffffff;
+      --border-color: #dcd6ce;
+      --text-main: #242021;
+      --text-muted: #5a5350;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .sub-hero {
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid #3a3436;
+    }
+    .sub-hero h1 { margin: 0 0 0.35rem; font-size: 1.75rem; }
+    .sub-hero p { margin: 0 auto; max-width: 800px; color: #d6cfc7; font-size: 0.96rem; }
+
+    .container {
+      max-width: 1140px;
+      margin: 1.75rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--gcc-dark);
+      border-bottom: 2px solid var(--gcc-accent);
+      padding-bottom: 0.4rem;
+      font-size: 1.4rem;
+    }
+
+    /* Topology Selector */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    .sel-group {
+      background: var(--gcc-cream);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.95rem;
+    }
+    .sel-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 0.45rem;
+      color: var(--gcc-dark);
+    }
+    select {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 4px;
+      border: 1px solid #bfb8ae;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--gcc-dark);
+    }
+
+    .rec-result {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.25rem;
+      background: #faf8f5;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--gcc-teal);
+      border-radius: 6px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 800px) {
+      .rec-result { grid-template-columns: 1fr; }
+    }
+    .rec-badge {
+      display: inline-block;
+      background: #e1f0e8;
+      color: #1b5e3a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+    }
+    .rec-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gcc-dark);
+      margin: 0.2rem 0 0.5rem;
+    }
+    .rec-alt {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .btn-sim {
+      display: inline-block;
+      margin-top: 0.85rem;
+      padding: 0.6rem 1.05rem;
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 5px;
+      transition: 0.2s;
+    }
+    .btn-sim:hover {
+      background-color: var(--gcc-accent);
+      color: var(--gcc-dark);
+    }
+
+    /* Quiz Styles */
+    .quiz-item {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.15rem;
+      background: #faf8f5;
+    }
+    .quiz-q {
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--gcc-dark);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      background: #fff;
+      border: 1px solid #d5cfc7;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: 0.15s;
+    }
+    .opt-label:hover {
+      border-color: var(--gcc-blue);
+      background: #f2f6fa;
+    }
+    .opt-label.correct-opt {
+      background: #e1f0e8;
+      border-color: #2a7b76;
+      font-weight: 700;
+    }
+    .opt-label.wrong-opt {
+      background: #fde8e0;
+      border-color: #b83b2b;
+    }
+    .feedback-box {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      background: #fff;
+      border-left: 4px solid var(--gcc-blue);
+    }
+    .feedback-box.show { display: block; }
+
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      padding: 0.68rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .btn-grade { background: var(--gcc-accent); color: var(--gcc-dark); }
+    .btn-grade:hover { background: #e88d70; }
+    .btn-reset { background: var(--gcc-dark); color: var(--gcc-cream); }
+    .btn-reset:hover { background: #3c3638; }
+
+    .score-banner {
+      display: none;
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      background: var(--gcc-dark);
+      color: var(--gcc-cream);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-top: 1.25rem;
+    }
+    .score-banner.show { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
+
+  <div class="sub-hero">
+    <h1>DAC Topology Selector &amp; HND Self-Assessment Quiz</h1>
+    <p>Match engineering specifications to the optimal DAC architecture, then test your SQA HND understanding with instant worked feedback.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Part 1: Interactive DAC Topology Recommender -->
+    <section>
+      <h2>1. Interactive DAC Architecture Recommender</h2>
+      <p>Select your target design requirements below to identify the best DAC topology and launch its interactive simulation:</p>
+
+      <div class="selector-grid">
+        <div class="sel-group">
+          <label for="reqRes">Target Bit Resolution</label>
+          <select id="reqRes" onchange="updateSelector()">
+            <option value="low">Low (4 &ndash; 8 bits)</option>
+            <option value="med" selected>Medium (10 &ndash; 14 bits)</option>
+            <option value="high">High (16 &ndash; 24 bits)</option>
+          </select>
+        </div>
+
+        <div class="sel-group">
+          <label for="reqSpeed">Signal Bandwidth / Update Rate</label>
+          <select id="reqSpeed" onchange="updateSelector()">
+            <option value="dc">Slow DC Setpoint / Motor Control (&lt; 500 Hz)</option>
+            <option value="audio" selected>Audio / General Control (1 kSPS &ndash; 1 MSPS)</option>
+            <option value="rf">High-Speed RF / Video (&gt; 10 MSPS)</option>
+          </select>
+        </div>
+
+        <div class="sel-group">
+          <label for="reqGlitch">Dynamic Linearity &amp; Glitch Sensitivity</label>
+          <select id="reqGlitch" onchange="updateSelector()">
+            <option value="relaxed">Relaxed (Steady DC / Slow Actuator)</option>
+            <option value="moderate" selected>Moderate (General Waveform / Control)</option>
+            <option value="strict">Strict Monotonicity &amp; Ultra-Low Glitch</option>
+          </select>
+        </div>
+
+        <div class="sel-group">
+          <label for="reqBudget">Hardware / MCU Pin Constraint</label>
+          <select id="reqBudget" onchange="updateSelector()">
+            <option value="single_pin">Single MCU Timer GPIO Pin (Ultra-Low Cost)</option>
+            <option value="standard" selected>Standard Dedicated DAC IC / SPI Bus</option>
+            <option value="discrete">Discrete Lab Breadboard / Educational Demo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rec-result" id="recOutput"></div>
+    </section>
+
+    <!-- Part 2: 10-Question SQA HND Self-Assessment Quiz -->
+    <section>
+      <h2>2. HND Electronic Engineering DAC Self-Assessment Quiz (10 Questions)</h2>
+      <p>Answer all 10 questions covering resolution, full-scale ceiling voltage, ZOH aperture roll-off, resistor matching, major-carry glitches, and filter trade-offs:</p>
+
+      <div id="quizContainer"></div>
+
+      <div class="quiz-actions">
+        <button class="btn-grade" onclick="gradeQuiz()">Submit &amp; Grade Quiz</button>
+        <button class="btn-reset" onclick="resetQuiz()">Reset Answers</button>
+      </div>
+
+      <div class="score-banner" id="scoreBanner"></div>
+    </section>
+
+  </div>
+
+  <footer>
+    Glasgow Clyde College &bull; HND Electronic Engineering &bull; DAC Design Selector &amp; Formative Assessment
+  </footer>
+
+  <script>
+    function updateSelector() {
+      const res = document.getElementById("reqRes").value;
+      const speed = document.getElementById("reqSpeed").value;
+      const glitch = document.getElementById("reqGlitch").value;
+      const budget = document.getElementById("reqBudget").value;
+
+      let primary = {
+        name: "R-2R Ladder DAC (Current-Mode or Voltage-Mode)",
+        badge: "Best All-Round Precision Architecture",
+        why: "Uses only two precision resistor values (R and 2R), allowing laser-trimmed 10-to-14-bit accuracy without extreme resistor ratios. Current-mode switching keeps node voltages constant for fast settling.",
+        link: "r2r-ladder-dac.html",
+        btn: "Launch 4-Bit R-2R Ladder Simulation →"
+      };
+
+      let runnerUp = {
+        name: "Segmented / Thermometer-Coded DAC",
+        why: "Recommended if major-carry mid-scale glitches must be eliminated completely."
+      };
+
+      if (budget === "single_pin" && speed === "dc") {
+        primary = {
+          name: "PWM + Active Low-Pass Filter DAC",
+          badge: "Lowest Hardware Cost (1 MCU GPIO Pin)",
+          why: "Generates an accurate DC setpoint using a single microcontroller timer pin and a 2nd-order Sallen-Key low-pass filter, eliminating external DAC ICs when slow settling times are acceptable.",
+          link: "pwm-dac.html",
+          btn: "Launch PWM + LPF Simulation →"
+        };
+        runnerUp = {
+          name: "Voltage-Mode R-2R Ladder DAC",
+          why: "Choose this if the loop requires faster step response than an RC reconstruction filter can provide."
+        };
+      } else if (speed === "rf" || glitch === "strict" || res === "high") {
+        primary = {
+          name: "Segmented / Thermometer-Coded DAC",
+          badge: "Guaranteed Monotonic & Glitch-Free",
+          why: "Decoding the upper MSBs into equal thermometer current sources eliminates major-carry switching glitches (0111 → 1000) and guarantees strict monotonicity (DNL ≥ −1 LSB) for high-speed RF, video, and Hi-Fi audio.",
+          link: "segmented-dac.html",
+          btn: "Launch Segmented DAC Simulation →"
+        };
+        runnerUp = {
+          name: "Current-Mode R-2R Ladder DAC",
+          why: "Suitable for medium-speed applications where a compact silicon footprint is prioritized over ultra-low glitch energy."
+        };
+      } else if (budget === "discrete" && res === "low") {
+        primary = {
+          name: "Binary-Weighted Resistor DAC",
+          badge: "Ideal for Low-Bit Discrete Breadboarding",
+          why: "At 4 to 6 bits, binary-weighted resistors (R, 2R, 4R, 8R) feeding an inverting op-amp summing junction provide a simple, intuitive circuit using standard E24 resistor values.",
+          link: "binary-weighted-dac.html",
+          btn: "Launch Binary-Weighted Simulation →"
+        };
+        runnerUp = {
+          name: "Voltage-Mode R-2R Ladder DAC",
+          why: "Better choice once resolution reaches 8 bits or higher, where binary resistor spread (128:1) becomes hard to match."
+        };
+      }
+
+      document.getElementById("recOutput").innerHTML = `
+        <div>
+          <span class="rec-badge">${primary.badge}</span>
+          <h3 class="rec-title">${primary.name}</h3>
+          <p style="margin:0; font-size:0.93rem;">${primary.why}</p>
+          <a href="${primary.link}" class="btn-sim">${primary.btn}</a>
+        </div>
+        <div class="rec-alt">
+          <strong style="font-size:0.8rem; text-transform:uppercase; color:#5a5350;">Alternative / Runner-Up Topology</strong>
+          <div style="font-weight:800; color:#2b5b84; margin:0.35rem 0;">${runnerUp.name}</div>
+          <p style="margin:0; font-size:0.88rem; color:#5a5350;">${runnerUp.why}</p>
+          <a href="zoh-reconstruction.html" style="display:inline-block; margin-top:0.75rem; font-size:0.83rem; font-weight:700; color:#2a7b76;">+ Remember Anti-Imaging Reconstruction Filter &rarr;</a>
+        </div>
+      `;
+    }
+
+    const questions = [
+      {
+        q: "1. An 8-bit unipolar DAC uses a reference voltage Vref = 5.12 V. What is its maximum full-scale output voltage (VFS) when the input code is 1111 1111₂?",
+        options: [
+          "5.120 V",
+          "5.100 V",
+          "5.080 V",
+          "2.560 V"
+        ],
+        ans: 1,
+        exp: "1 LSB = Vref / 2⁸ = 5.12 V / 256 = 0.020 V (20 mV). Full-scale output VFS = Vref − 1 LSB = 5.120 V − 0.020 V = 5.100 V."
+      },
+      {
+        q: "2. Why does a Zero-Order Hold (ZOH) DAC cause high-frequency amplitude droop prior to the reconstruction filter?",
+        options: [
+          "Because the op-amp slew rate attenuates low frequencies",
+          "Because holding each sample constant for Ts multiplies the frequency spectrum by a sinc(f / fs) envelope",
+          "Because the input register shifts bits serially",
+          "Because thermal noise increases linearly with frequency"
+        ],
+        ans: 1,
+        exp: "Holding each sample across the rectangular aperture Ts multiplies the spectrum by |sinc(f / fs)|, causing −3.92 dB roll-off at the Nyquist frequency fs/2."
+      },
+      {
+        q: "3. What is the primary purpose of the anti-imaging low-pass filter connected to the output of a DAC?",
+        options: [
+          "To prevent aliasing before digital sampling",
+          "To convert binary code into thermometer code",
+          "To remove unwanted spectral images centered around multiples of the update rate (k·fs ± fout)",
+          "To increase the DC offset voltage"
+        ],
+        ans: 2,
+        exp: "Staircase transitions produce spectral images around k·fs ± fout. The anti-imaging LPF removes these high-frequency images to recover a smooth analogue sine wave."
+      },
+      {
+        q: "4. In a 12-bit Binary-Weighted Resistor DAC where the MSB resistor is R = 10 kΩ, what value is required for the LSB resistor?",
+        options: [
+          "120 kΩ",
+          "20 kΩ",
+          "20.48 MΩ",
+          "40.96 MΩ"
+        ],
+        ans: 2,
+        exp: "The LSB resistor equals 2^(N−1) × R = 2¹¹ × 10 kΩ = 2,048 × 10 kΩ = 20.48 MΩ—demonstrating why binary-weighted DACs are impractical above 8 bits."
+      },
+      {
+        q: "5. What is the Thévenin equivalent resistance looking left into any node of an R-2R ladder network (terminated with 2R to ground)?",
+        options: [
+          "2R",
+          "R",
+          "R / 2",
+          "N × R"
+        ],
+        ans: 1,
+        exp: "Starting from the left termination 2R || 2R = R, adding the series R gives 2R at every stage, so the resistance looking left from every ladder node is constantly R."
+      },
+      {
+        q: "6. Why is Current-Mode R-2R switching generally faster than Voltage-Mode R-2R switching?",
+        options: [
+          "It uses half as many resistors",
+          "Ladder node voltages remain constant, avoiding charge/discharge delays across stray node capacitances",
+          "It eliminates the need for an output amplifier",
+          "It runs without a reference voltage"
+        ],
+        ans: 1,
+        exp: "In Current-Mode R-2R, switches steer constant branch currents between GND and the op-amp virtual earth (0 V), keeping ladder node potentials static."
+      },
+      {
+        q: "7. During which digital transition does a pure binary DAC experience its worst-case major-carry switching glitch?",
+        options: [
+          "0000₂ → 0001₂",
+          "0111₂ → 1000₂",
+          "1010₂ → 1011₂",
+          "1110₂ → 1111₂"
+        ],
+        ans: 1,
+        exp: "At mid-scale (0111₂ → 1000₂), every bit switches simultaneously. If the lower bits turn off slightly faster than the MSB turns on, the output briefly dips toward 0000₂."
+      },
+      {
+        q: "8. How does a Thermometer-Coded (Segmented) DAC guarantee strict monotonicity and eliminate major-carry glitches?",
+        options: [
+          "By using a higher-order Butterworth filter",
+          "By decoding codes into 2^M − 1 equal current sources that turn on sequentially without turning off active sources on upward steps",
+          "By doubling the PWM carrier frequency",
+          "By inverting the reference voltage on every clock cycle"
+        ],
+        ans: 1,
+        exp: "Because upward code steps only switch ON one additional equal current source (1I) without turning any off, output never dips and DNL ≥ −1 LSB is guaranteed."
+      },
+      {
+        q: "9. A DAC output buffer has a slew rate SR = 2.0 V/µs. Approximately how long does it take to slew across a 4.0 V full-scale step?",
+        options: [
+          "0.5 µs",
+          "2.0 µs",
+          "8.0 µs",
+          "20.0 µs"
+        ],
+        ans: 1,
+        exp: "t_slew = ΔV / SR = 4.0 V / (2.0 V/µs) = 2.0 µs (plus small-signal damping time to settle within ±½ LSB)."
+      },
+      {
+        q: "10. In a microcontroller PWM DAC, lowering the low-pass filter cutoff frequency fc has what direct engineering effect?",
+        options: [
+          "Increases carrier ripple and speeds up step response",
+          "Reduces carrier ripple (ΔVp-p) but slows down step-response settling time (ts)",
+          "Increases the DC output voltage",
+          "Changes the PWM duty cycle automatically"
+        ],
+        ans: 1,
+        exp: "A lower cutoff fc attenuates PWM harmonics more strongly (reducing ripple) but increases the RC time constant τ = 1/(2πfc), lengthening settling time."
+      }
+    ];
+
+    function buildQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+      questions.forEach((item, qIdx) => {
+        let optsHtml = "";
+        item.options.forEach((opt, oIdx) => {
+          optsHtml += `
+            <label class="opt-label" id="lbl_${qIdx}_${oIdx}">
+              <input type="radio" name="q${qIdx}" value="${oIdx}" />
+              <span>${opt}</span>
+            </label>
+          `;
+        });
+        container.innerHTML += `
+          <div class="quiz-item">
+            <div class="quiz-q">${item.q}</div>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="feedback-box" id="fb_${qIdx}"></div>
+          </div>
+        `;
+      });
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      questions.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="q${qIdx}"]:checked`);
+        const fb = document.getElementById(`fb_${qIdx}`);
+
+        item.options.forEach((_, oIdx) => {
+          const lbl = document.getElementById(`lbl_${qIdx}_${oIdx}`);
+          lbl.classList.remove("correct-opt", "wrong-opt");
+          if (oIdx === item.ans) lbl.classList.add("correct-opt");
+        });
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.ans) {
+            score++;
+            fb.innerHTML = `<strong style="color:#1b5e3a;">Correct!</strong> ${item.exp}`;
+          } else {
+            document.getElementById(`lbl_${qIdx}_${chosen}`).classList.add("wrong-opt");
+            fb.innerHTML = `<strong style="color:#b83b2b;">Incorrect.</strong> ${item.exp}`;
+          }
+        } else {
+          fb.innerHTML = `<strong style="color:#b83b2b;">Unanswered.</strong> ${item.exp}`;
+        }
+        fb.classList.add("show");
+      });
+
+      const banner = document.getElementById("scoreBanner");
+      const pct = Math.round((score / questions.length) * 100);
+      banner.textContent = `Quiz Score: ${score} / ${questions.length} (${pct}%) — ${
+        pct >= 80 ? "Distinction-level HND mastery!" : pct >= 60 ? "Solid pass — review any highlighted explanations above." : "Review the HND theory notes and interactive simulations, then try again."
+      }`;
+      banner.classList.add("show");
+    }
+
+    function resetQuiz() {
+      buildQuiz();
+      const banner = document.getElementById("scoreBanner");
+      banner.classList.remove("show");
+      banner.textContent = "";
+    }
+
+    updateSelector();
+    buildQuiz();
+  </script>
+
+</body>
+</html>

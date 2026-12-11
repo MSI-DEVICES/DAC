@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. 4-Bit R-2R Ladder DAC Simulation &mdash; Glasgow Clyde College &bull; HND Electronics</title>
+  <style>
+    :root {
+      --gcc-dark: #242021;
+      --gcc-cream: #f8f4ee;
+      --gcc-accent: #d97757;
+      --gcc-blue: #2b5b84;
+      --gcc-teal: #2a7b76;
+      --bg-page: #f4f1ec;
+      --card-bg: #ffffff;
+      --border-color: #dcd6ce;
+      --text-main: #242021;
+      --text-muted: #5a5350;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .sub-hero {
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid #3a3436;
+    }
+    .sub-hero h1 { margin: 0 0 0.35rem; font-size: 1.75rem; }
+    .sub-hero p { margin: 0 auto; max-width: 780px; color: #d6cfc7; font-size: 0.96rem; }
+
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .panel-title {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      color: var(--gcc-dark);
+      border-bottom: 2px solid var(--gcc-accent);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .controls-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 820px) {
+      .controls-layout { grid-template-columns: 1fr; }
+    }
+
+    .bit-switches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+    .bit-card {
+      background: var(--gcc-cream);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .bit-card.active {
+      background: #fde8e0;
+      border-color: var(--gcc-accent);
+    }
+    .bit-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .bit-state {
+      font-family: monospace;
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin: 0.25rem 0;
+      color: var(--gcc-dark);
+    }
+    .bit-card.active .bit-state { color: #b83b2b; }
+    .bit-res {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--gcc-teal);
+      font-weight: 700;
+    }
+
+    .param-box {
+      background: var(--gcc-cream);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    select {
+      padding: 0.38rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid #bfb8ae;
+      font-weight: 700;
+      background: #fff;
+      color: var(--gcc-dark);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1rem;
+      align-items: center;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .btn-preset {
+      background: #eae4dc;
+      color: var(--gcc-dark);
+      border: 1px solid #cfc8be;
+    }
+    .btn-preset:hover {
+      background: var(--gcc-dark);
+      color: var(--gcc-cream);
+    }
+    .btn-step {
+      background: var(--gcc-teal);
+      color: #fff;
+    }
+    .btn-step:hover { background: #1f5f5b; }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--gcc-blue);
+      border-radius: 6px;
+      padding: 0.8rem 0.95rem;
+    }
+    .metric-card.coral { border-left-color: var(--gcc-accent); }
+    .metric-card.teal { border-left-color: var(--gcc-teal); }
+    .metric-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-family: monospace;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--gcc-dark);
+      margin-top: 0.2rem;
+    }
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    .svg-wrap {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .theory-card {
+      background: var(--gcc-cream);
+      border-left: 4px solid var(--gcc-teal);
+      padding: 1rem 1.2rem;
+      border-radius: 5px;
+      font-size: 0.9rem;
+    }
+    .theory-card.blue { border-left-color: var(--gcc-blue); }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
+
+  <div class="sub-hero">
+    <h1>2. 4-Bit R-2R Ladder DAC Simulation</h1>
+    <p>Interactive ANSI/IEEE 315 R-2R ladder network demonstrating constant R node impedance, Thévenin voltage division, and Current-Mode virtual-earth switching.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Controls Panel -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Digital Input Switches &amp; Operating Mode (Click Bits to Toggle)</span>
+        <div>
+          <button class="btn-step" onclick="stepCode(-1)">&minus;1 LSB</button>
+          <button class="btn-step" onclick="stepCode(1)">+1 LSB</button>
+        </div>
+      </div>
+
+      <div class="controls-layout">
+        <div class="bit-switches">
+          <div class="bit-card active" id="card3" onclick="toggleBit(3)">
+            <div class="bit-label">b<sub>3</sub> (MSB)</div>
+            <div class="bit-state" id="bit3Val">1</div>
+            <div class="bit-res">Weight: 1/2 Vref</div>
+          </div>
+          <div class="bit-card" id="card2" onclick="toggleBit(2)">
+            <div class="bit-label">b<sub>2</sub></div>
+            <div class="bit-state" id="bit2Val">0</div>
+            <div class="bit-res">Weight: 1/4 Vref</div>
+          </div>
+          <div class="bit-card active" id="card1" onclick="toggleBit(1)">
+            <div class="bit-label">b<sub>1</sub></div>
+            <div class="bit-state" id="bit1Val">1</div>
+            <div class="bit-res">Weight: 1/8 Vref</div>
+          </div>
+          <div class="bit-card" id="card0" onclick="toggleBit(0)">
+            <div class="bit-label">b<sub>0</sub> (LSB)</div>
+            <div class="bit-state" id="bit0Val">0</div>
+            <div class="bit-res">Weight: 1/16 Vref</div>
+          </div>
+        </div>
+
+        <div class="param-box">
+          <div class="param-row">
+            <label for="modeSel">Ladder Operating Mode:</label>
+            <select id="modeSel" onchange="render()">
+              <option value="voltage" selected>Voltage-Mode R-2R (Non-Inverting Buffer)</option>
+              <option value="current">Current-Mode R-2R (Inverting Virtual-Earth)</option>
+            </select>
+          </div>
+          <div class="param-row">
+            <label for="vrefSel">Reference Voltage (V<sub>ref</sub>):</label>
+            <select id="vrefSel" onchange="render()">
+              <option value="5.0" selected>+5.00 V (R = 10 k&Omega;, 2R = 20 k&Omega;)</option>
+              <option value="8.0">+8.00 V (R = 10 k&Omega;, 2R = 20 k&Omega;)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <strong style="font-size:0.82rem; color:#5a5350; text-transform:uppercase;">Quick Codes:</strong>
+        <button class="btn-preset" onclick="setCode(0)">0000<sub>2</sub> (Zero)</button>
+        <button class="btn-preset" onclick="setCode(1)">0001<sub>2</sub> (1 LSB)</button>
+        <button class="btn-preset" onclick="setCode(4)">0100<sub>2</sub> (1/4 FS)</button>
+        <button class="btn-preset" onclick="setCode(8)">1000<sub>2</sub> (Mid-Scale)</button>
+        <button class="btn-preset" onclick="setCode(10)">1010<sub>2</sub> (10/16)</button>
+        <button class="btn-preset" onclick="setCode(15)">1111<sub>2</sub> (Full-Scale)</button>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Cards -->
+    <div class="telemetry-grid">
+      <div class="metric-card">
+        <div class="metric-title">Digital Input Code</div>
+        <div class="metric-val" id="codeMetric">1010<sub>2</sub> (10)</div>
+        <div class="metric-sub" id="lsbMetric">1 LSB = 0.3125 V</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-title">Thévenin Ladder Impedance</div>
+        <div class="metric-val">R<sub>th</sub> = 10.0 k&Omega;</div>
+        <div class="metric-sub">Constant R looking left from every node</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title" id="midMetricTitle">Ladder Node Voltages</div>
+        <div class="metric-val" id="midMetricVal" style="font-size:0.95rem;">VA=0.63V, VB=1.56V, VC=0.78V, VD=3.13V</div>
+        <div class="metric-sub" id="midMetricSub">Successive divide-by-2 attenuation</div>
+      </div>
+      <div class="metric-card coral">
+        <div class="metric-title">Analogue Output (V<sub>out</sub>)</div>
+        <div class="metric-val" id="voutMetric">+3.1250 V</div>
+        <div class="metric-sub" id="vfsMetric">Full-Scale VFS = +4.6875 V</div>
+      </div>
+    </div>
+
+    <!-- Live ANSI/IEEE 315 Schematic -->
+    <div class="panel">
+      <div class="panel-title">
+        <span id="schemTitle">Live ANSI/IEEE 315 Voltage-Mode R-2R Ladder Schematic</span>
+        <span style="font-family:monospace; font-size:0.85rem; color:#2a7b76;">Only 2 Resistor Values: R = 10 k&Omega;, 2R = 20 k&Omega;</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="schematicSvg" width="1040" height="405" viewBox="0 0 1040 405" style="max-width:100%; height:auto;"></svg>
+      </div>
+
+      <div class="theory-grid">
+        <div class="theory-card">
+          <strong>Why Constant R Impedance Works:</strong> Starting from the left-hand <code>2R</code> termination resistor in parallel with the LSB <code>2R</code> shunt branch gives <code>2R || 2R = R</code>. Adding the series <code>R</code> resistor produces <code>R + R = 2R</code> at the next node—repeating identically at every stage regardless of bit count!
+        </div>
+        <div class="theory-card blue">
+          <strong>Voltage-Mode vs. Current-Mode:</strong> In <strong>Voltage-Mode</strong>, bit switches steer between <code>+V<sub>ref</sub></code> and <code>0 V</code>, producing a non-inverted output directly at Node D. In <strong>Current-Mode</strong>, ladder nodes stay at constant voltages while switches steer binary-weighted currents (<code>I/2, I/4, I/8, I/16</code>) between <code>GND</code> and the op-amp virtual earth—preventing stray capacitance charge/discharge delays!
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Glasgow Clyde College &bull; HND Electronic Engineering &bull; 4-Bit R-2R Ladder DAC Simulation
+  </footer>
+
+  <script>
+    let bits = [0, 1, 0, 1]; // [b0, b1, b2, b3] -> 1010 = 10
+
+    function toggleBit(idx) {
+      bits[idx] = bits[idx] ? 0 : 1;
+      render();
+    }
+
+    function setCode(val) {
+      const clamped = Math.max(0, Math.min(15, val));
+      for (let i = 0; i < 4; i++) {
+        bits[i] = (clamped >> i) & 1;
+      }
+      render();
+    }
+
+    function stepCode(delta) {
+      const current = bits[0] + bits[1] * 2 + bits[2] * 4 + bits[3] * 8;
+      setCode(current + delta);
+    }
+
+    function render() {
+      const mode = document.getElementById("modeSel").value;
+      const vref = parseFloat(document.getElementById("vrefSel").value);
+      const code = bits[0] + bits[1] * 2 + bits[2] * 4 + bits[3] * 8;
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("bit" + i + "Val").textContent = bits[i];
+        document.getElementById("card" + i).classList.toggle("active", bits[i] === 1);
+      }
+
+      const vlsb = vref / 16.0;
+      const binStr = `${bits[3]}${bits[2]}${bits[1]}${bits[0]}`;
+      document.getElementById("codeMetric").innerHTML = `${binStr}<sub>2</sub> (${code})`;
+      document.getElementById("lsbMetric").textContent = `1 LSB = ${vlsb.toFixed(4)} V`;
+
+      if (mode === "voltage") {
+        // Compute exact node voltages VA (b0), VB (b1), VC (b2), VD (b3)
+        // Looking left from each node, Thévenin resistance is R.
+        // At Node A: Vth_A = (b0 * Vref) / 2
+        // At Node B: Vth_B = (Vth_A + b1 * Vref) / 2
+        // At Node C: Vth_C = (Vth_B + b2 * Vref) / 2
+        // At Node D: V_D   = (Vth_C + b3 * Vref) / 2
+        const vA = (bits[0] * vref) / 2.0;
+        const vB = (vA + bits[1] * vref) / 2.0;
+        const vC = (vB + bits[2] * vref) / 2.0;
+        const vD = (vC + bits[3] * vref) / 2.0;
+        const vfs = (15 / 16) * vref;
+
+        document.getElementById("schemTitle").textContent = "Live ANSI/IEEE 315 Voltage-Mode R-2R Ladder Schematic";
+        document.getElementById("midMetricTitle").textContent = "Ladder Node Voltages (VA..VD)";
+        document.getElementById("midMetricVal").textContent =
+          `VA=${vA.toFixed(2)}V, VB=${vB.toFixed(2)}V, VC=${vC.toFixed(2)}V, VD=${vD.toFixed(2)}V`;
+        document.getElementById("midMetricSub").textContent = "Unloaded node voltages before unity buffer";
+        document.getElementById("voutMetric").textContent = `+${vD.toFixed(4)} V`;
+        document.getElementById("vfsMetric").textContent = `Full-Scale VFS = +${vfs.toFixed(4)} V`;
+
+        drawVoltageModeSvg(vref, [vA, vB, vC, vD], vD);
+      } else {
+        // Current-Mode R-2R: top of ladder at Vref, switches steer 2R legs between GND (0) and Virtual Earth (1)
+        // R = 10k, 2R = 20k => total ladder input resistance = R = 10k => I_ref = Vref / 10k
+        // Branch currents: I3 = I_ref/2, I2 = I_ref/4, I1 = I_ref/8, I0 = I_ref/16
+        const iRef = vref / 10.0; // mA
+        const branchI = [iRef / 16.0, iRef / 8.0, iRef / 4.0, iRef / 2.0]; // [I0, I1, I2, I3]
+        const iOut = bits.reduce((acc, b, idx) => acc + (b ? branchI[idx] : 0), 0);
+        const rf = 10.0; // kOhm -> Vout = -iOut * R
+        const vout = -iOut * rf;
+        const vfs = -(15 / 16) * vref;
+
+        document.getElementById("schemTitle").textContent = "Live ANSI/IEEE 315 Current-Mode R-2R Ladder Schematic";
+        document.getElementById("midMetricTitle").textContent = "Steered Branch Currents (I3..I0)";
+        document.getElementById("midMetricVal").textContent =
+          `${(bits[3]*branchI[3]).toFixed(3)} + ${(bits[2]*branchI[2]).toFixed(3)} + ${(bits[1]*branchI[1]).toFixed(3)} + ${(bits[0]*branchI[0]).toFixed(3)} mA`;
+        document.getElementById("midMetricSub").textContent = `Iout = ${iOut.toFixed(4)} mA into Virtual Earth`;
+        document.getElementById("voutMetric").textContent = `${vout.toFixed(4)} V`;
+        document.getElementById("vfsMetric").textContent = `Full-Scale VFS = ${vfs.toFixed(4)} V (Rf = R = 10 kΩ)`;
+
+        drawCurrentModeSvg(vref, branchI, iOut, vout);
+      }
+    }
+
+    function drawResistorH(x, y, label, active) {
+      const stroke = active ? "#d97757" : "#242021";
+      return `
+        <polyline points="${x},${y} ${x+10},${y} ${x+15},${y-8} ${x+24},${y+8} ${x+33},${y-8} ${x+42},${y+8} ${x+51},${y-8} ${x+60},${y+8} ${x+65},${y} ${x+75},${y}"
+                  fill="none" stroke="${stroke}" stroke-width="2.3"/>
+        <text x="${x+37}" y="${y-13}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#242021">${label}</text>
+      `;
+    }
+
+    function drawResistorV(x, y, label, active) {
+      const stroke = active ? "#d97757" : "#242021";
+      return `
+        <polyline points="${x},${y} ${x},${y+10} ${x-8},${y+15} ${x+8},${y+24} ${x-8},${y+33} ${x+8},${y+42} ${x-8},${y+51} ${x+8},${y+60} ${x},${y+65} ${x},${y+75}"
+                  fill="none" stroke="${stroke}" stroke-width="2.3"/>
+        <text x="${x+14}" y="${y+42}" font-family="monospace" font-size="11" font-weight="bold" fill="#242021">${label}</text>
+      `;
+    }
+
+    function drawVoltageModeSvg(vref, nodeV, vout) {
+      const svg = document.getElementById("schematicSvg");
+      const nodeXs = [210, 355, 500, 645]; // Node A (b0), Node B (b1), Node C (b2), Node D (b3)
+      const nodeNames = ["VA", "VB", "VC", "VD"];
+      const ladderY = 95;
+
+      let rungsHtml = "";
+      for (let i = 0; i < 4; i++) {
+        const nx = nodeXs[i];
+        const isOne = bits[i] === 1;
+        const swY = 235;
+
+        // Horizontal R between nodes (for i = 0, 1, 2)
+        if (i < 3) {
+          rungsHtml += `
+            <line x1="${nx}" y1="${ladderY}" x2="${nx + 35}" y2="${ladderY}" stroke="#242021" stroke-width="2.3"/>
+            ${drawResistorH(nx + 35, ladderY, "R (10k)", false)}
+            <line x1="${nx + 110}" y1="${ladderY}" x2="${nodeXs[i + 1]}" y2="${ladderY}" stroke="#242021" stroke-width="2.3"/>
+          `;
+        }
+
+        // Node dot + live voltage badge
+        rungsHtml += `
+          <circle cx="${nx}" cy="${ladderY}" r="4.5" fill="#2a7b76"/>
+          <rect x="${nx - 34}" y="${ladderY - 34}" width="68" height="22" rx="4" fill="#e1f0e8" stroke="#2a7b76"/>
+          <text x="${nx}" y="${ladderY - 19}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#1b5e3a">
+            ${nodeNames[i]}=${nodeV[i].toFixed(2)}V
+          </text>
+
+          <!-- Vertical 2R rung -->
+          <line x1="${nx}" y1="${ladderY}" x2="${nx}" y2="130" stroke="${isOne ? "#d97757" : "#242021"}" stroke-width="2.3"/>
+          ${drawResistorV(nx, 130, "2R", isOne)}
+          <line x1="${nx}" y1="205" x2="${nx}" y2="${swY}" stroke="${isOne ? "#d97757" : "#242021"}" stroke-width="2.3"/>
+
+          <!-- SPDT Switch to +Vref (left) or GND (right) -->
+          <circle cx="${nx}" cy="${swY}" r="3.5" fill="#242021"/>
+          <line x1="${nx}" y1="${swY}" x2="${isOne ? nx - 18 : nx + 18}" y2="${swY + 38}"
+                stroke="${isOne ? "#d97757" : "#2b5b84"}" stroke-width="3"/>
+
+          <!-- +Vref terminal -->
+          <circle cx="${nx - 18}" cy="${swY + 40}" r="3" fill="#d97757"/>
+          <line x1="${nx - 18}" y1="${swY + 40}" x2="${nx - 18}" y2="305" stroke="#d97757" stroke-width="1.8"/>
+          <circle cx="${nx - 18}" cy="305" r="3.5" fill="#d97757"/>
+
+          <!-- GND terminal -->
+          <circle cx="${nx + 18}" cy="${swY + 40}" r="3" fill="#2b5b84"/>
+          <line x1="${nx + 18}" y1="${swY + 40}" x2="${nx + 18}" y2="345" stroke="#2b5b84" stroke-width="1.8"/>
+          <circle cx="${nx + 18}" cy="345" r="3.5" fill="#2b5b84"/>
+
+          <!-- Bit Label -->
+          <rect x="${nx - 26}" y="360" width="52" height="22" rx="4" fill="${isOne ? "#fde8e0" : "#eae4dc"}" stroke="${isOne ? "#d97757" : "#bfb8ae"}"/>
+          <text x="${nx}" y="375" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="${isOne ? "#b83b2b" : "#242021"}">
+            b${i}=${bits[i]}
+          </text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <rect x="10" y="10" width="1020" height="385" rx="8" fill="#ffffff" stroke="#e4dfd7"/>
+
+        <!-- Left-hand 2R Termination Resistor to GND -->
+        <line x1="95" y1="${ladderY}" x2="210" y2="${ladderY}" stroke="#242021" stroke-width="2.3"/>
+        <line x1="95" y1="${ladderY}" x2="95" y2="130" stroke="#242021" stroke-width="2.3"/>
+        ${drawResistorV(95, 130, "2R (Term)", false)}
+        <line x1="95" y1="205" x2="95" y2="345" stroke="#2b5b84" stroke-width="2.3"/>
+        <circle cx="95" cy="345" r="3.5" fill="#2b5b84"/>
+
+        ${rungsHtml}
+
+        <!-- Horizontal +Vref Bus -->
+        <line x1="75" y1="305" x2="670" y2="305" stroke="#d97757" stroke-width="2.6"/>
+        <text x="680" y="309" font-family="monospace" font-size="11.5" font-weight="bold" fill="#d97757">+Vref (${vref.toFixed(2)} V)</text>
+
+        <!-- Horizontal GND Bus -->
+        <line x1="75" y1="345" x2="670" y2="345" stroke="#2b5b84" stroke-width="2.4"/>
+        <text x="680" y="349" font-family="monospace" font-size="11.5" font-weight="bold" fill="#2b5b84">0 V (GND)</text>
+
+        <!-- Non-Inverting Unity-Gain Buffer Op-Amp -->
+        <line x1="645" y1="${ladderY}" x2="735" y2="${ladderY}" stroke="#2a7b76" stroke-width="2.6"/>
+        <polygon points="735,68 735,148 825,108" fill="#f8f4ee" stroke="#242021" stroke-width="2.6"/>
+        <text x="748" y="100" font-family="monospace" font-size="14" font-weight="bold" fill="#242021">+</text>
+        <text x="748" y="133" font-family="monospace" font-size="14" font-weight="bold" fill="#242021">&minus;</text>
+        <text x="774" y="112" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#5a5350">BUFFER</text>
+
+        <!-- Unity feedback loop -->
+        <line x1="735" y1="128" x2="715" y2="128" stroke="#242021" stroke-width="2"/>
+        <line x1="715" y1="128" x2="715" y2="170" stroke="#242021" stroke-width="2"/>
+        <line x1="715" y1="170" x2="845" y2="170" stroke="#242021" stroke-width="2"/>
+        <line x1="845" y1="170" x2="845" y2="108" stroke="#242021" stroke-width="2"/>
+        <circle cx="845" cy="108" r="3.5" fill="#242021"/>
+
+        <!-- Output Wire & Box -->
+        <line x1="825" y1="108" x2="865" y2="108" stroke="#242021" stroke-width="2.6"/>
+        <rect x="865" y="73" width="150" height="70" rx="8" fill="#242021"/>
+        <text x="940" y="96" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#c8c0b8">BUFFER OUTPUT</text>
+        <text x="940" y="124" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#2a7b76">+${vout.toFixed(4)} V</text>
+      `;
+    }
+
+    function drawCurrentModeSvg(vref, branchI, iOut, vout) {
+      const svg = document.getElementById("schematicSvg");
+      const nodeXs = [195, 325, 455, 585]; // b0 (left) -> b3 (right)
+      const ladderY = 75;
+
+      let rungsHtml = "";
+      for (let i = 0; i < 4; i++) {
+        const nx = nodeXs[i];
+        const isOne = bits[i] === 1;
+        const swY = 215;
+
+        if (i < 3) {
+          rungsHtml += `
+            <line x1="${nx}" y1="${ladderY}" x2="${nx + 27}" y2="${ladderY}" stroke="#242021" stroke-width="2.3"/>
+            ${drawResistorH(nx + 27, ladderY, "R", false)}
+            <line x1="${nx + 102}" y1="${ladderY}" x2="${nodeXs[i + 1]}" y2="${ladderY}" stroke="#242021" stroke-width="2.3"/>
+          `;
+        }
+
+        rungsHtml += `
+          <circle cx="${nx}" cy="${ladderY}" r="4" fill="#242021"/>
+          <line x1="${nx}" y1="${ladderY}" x2="${nx}" y2="105" stroke="${isOne ? "#d97757" : "#2b5b84"}" stroke-width="2.3"/>
+          ${drawResistorV(nx, 105, "2R", isOne)}
+          <line x1="${nx}" y1="180" x2="${nx}" y2="${swY}" stroke="${isOne ? "#d97757" : "#2b5b84"}" stroke-width="2.3"/>
+
+          <!-- Current Label -->
+          <text x="${nx - 10}" y="198" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="bold" fill="${isOne ? "#b83b2b" : "#2b5b84"}">
+            ${branchI[i].toFixed(3)}mA
+          </text>
+
+          <!-- SPDT Switch: Left = GND (0), Right = Virtual Earth Iout (1) -->
+          <circle cx="${nx}" cy="${swY}" r="3.5" fill="#242021"/>
+          <line x1="${nx}" y1="${swY}" x2="${isOne ? nx + 18 : nx - 18}" y2="${swY + 38}"
+                stroke="${isOne ? "#d97757" : "#2b5b84"}" stroke-width="3"/>
+
+          <!-- GND contact (left) -->
+          <circle cx="${nx - 18}" cy="${swY + 40}" r="3" fill="#2b5b84"/>
+          <line x1="${nx - 18}" y1="${swY + 40}" x2="${nx - 18}" y2="290" stroke="#2b5b84" stroke-width="1.8"/>
+          <circle cx="${nx - 18}" cy="290" r="3.5" fill="#2b5b84"/>
+
+          <!-- Iout Summing Bus contact (right) -->
+          <circle cx="${nx + 18}" cy="${swY + 40}" r="3" fill="#d97757"/>
+          <line x1="${nx + 18}" y1="${swY + 40}" x2="${nx + 18}" y2="330" stroke="#d97757" stroke-width="1.8"/>
+          <circle cx="${nx + 18}" cy="330" r="3.5" fill="#d97757"/>
+
+          <!-- Bit Label -->
+          <rect x="${nx - 26}" y="352" width="52" height="22" rx="4" fill="${isOne ? "#fde8e0" : "#eae4dc"}" stroke="${isOne ? "#d97757" : "#bfb8ae"}"/>
+          <text x="${nx}" y="367" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="${isOne ? "#b83b2b" : "#242021"}">
+            b${i}=${bits[i]}
+          </text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <rect x="10" y="10" width="1020" height="385" rx="8" fill="#ffffff" stroke="#e4dfd7"/>
+
+        <!-- +Vref Excitation at Right End of Ladder -->
+        <line x1="585" y1="${ladderY}" x2="655" y2="${ladderY}" stroke="#d97757" stroke-width="2.6"/>
+        <rect x="655" y="57" width="120" height="34" rx="5" fill="#fde8e0" stroke="#d97757"/>
+        <text x="715" y="78" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="bold" fill="#b83b2b">+Vref (${vref.toFixed(2)}V)</text>
+
+        <!-- Left-hand 2R Termination to GND -->
+        <line x1="85" y1="${ladderY}" x2="195" y2="${ladderY}" stroke="#242021" stroke-width="2.3"/>
+        <line x1="85" y1="${ladderY}" x2="85" y2="105" stroke="#242021" stroke-width="2.3"/>
+        ${drawResistorV(85, 105, "2R (Term)", false)}
+        <line x1="85" y1="180" x2="85" y2="290" stroke="#2b5b84" stroke-width="2.3"/>
+        <circle cx="85" cy="290" r="3.5" fill="#2b5b84"/>
+
+        ${rungsHtml}
+
+        <!-- GND Bus -->
+        <line x1="65" y1="290" x2="625" y2="290" stroke="#2b5b84" stroke-width="2.4"/>
+        <text x="633" y="294" font-family="monospace" font-size="11" font-weight="bold" fill="#2b5b84">0 V (GND)</text>
+
+        <!-- Iout Virtual Earth Summing Bus -->
+        <line x1="180" y1="330" x2="735" y2="330" stroke="#d97757" stroke-width="2.8"/>
+        <text x="665" y="322" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#b83b2b">
+          Iout = ${iOut.toFixed(4)} mA &rarr;
+        </text>
+
+        <!-- Inverting Op-Amp I-to-V Converter -->
+        <line x1="735" y1="330" x2="735" y2="245" stroke="#d97757" stroke-width="2.6"/>
+        <line x1="735" y1="245" x2="765" y2="245" stroke="#d97757" stroke-width="2.6"/>
+        <polygon points="765,215 765,305 855,260" fill="#f8f4ee" stroke="#242021" stroke-width="2.6"/>
+        <text x="778" y="250" font-family="monospace" font-size="14" font-weight="bold" fill="#242021">&minus;</text>
+        <text x="778" y="285" font-family="monospace" font-size="14" font-weight="bold" fill="#242021">+</text>
+
+        <!-- Non-inverting GND -->
+        <line x1="765" y1="280" x2="740" y2="280" stroke="#242021" stroke-width="2"/>
+        <line x1="740" y1="280" x2="740" y2="305" stroke="#242021" stroke-width="2"/>
+        <line x1="730" y1="305" x2="750" y2="305" stroke="#242021" stroke-width="2"/>
+
+        <!-- Feedback Rf = R -->
+        <line x1="748" y1="245" x2="748" y2="165" stroke="#2a7b76" stroke-width="2.2"/>
+        <line x1="748" y1="165" x2="772" y2="165" stroke="#2a7b76" stroke-width="2.2"/>
+        ${drawResistorH(772, 165, "Rf = R (10k)", iOut > 0)}
+        <line x1="847" y1="165" x2="872" y2="165" stroke="#2a7b76" stroke-width="2.2"/>
+        <line x1="872" y1="165" x2="872" y2="260" stroke="#2a7b76" stroke-width="2.2"/>
+
+        <!-- Output Box -->
+        <line x1="855" y1="260" x2="885" y2="260" stroke="#242021" stroke-width="2.6"/>
+        <rect x="885" y="225" width="135" height="70" rx="8" fill="#242021"/>
+        <text x="952" y="248" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#c8c0b8">Vout = &minus;Iout&middot;R</text>
+        <text x="952" y="276" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#d97757">${vout.toFixed(4)} V</text>
+      `;
+    }
+
+    render();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital-to-Analogue Conversion (DAC) &mdash; HND Electronic Engineering | Glasgow Clyde College</title>
+  <style>
+    :root {
+      --gcc-dark: #242021;
+      --gcc-cream: #f8f4ee;
+      --gcc-accent: #d97757;
+      --gcc-blue: #2b5b84;
+      --gcc-teal: #2a7b76;
+      --bg-page: #f4f1ec;
+      --card-bg: #ffffff;
+      --border-color: #dcd6ce;
+      --text-main: #242021;
+      --text-muted: #5a5350;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2.2rem;
+      letter-spacing: -0.5px;
+    }
+    .hero p {
+      max-width: 780px;
+      margin: 0 auto 1.25rem;
+      color: #d6cfc7;
+      font-size: 1.05rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .hero-btn {
+      display: inline-block;
+      padding: 0.65rem 1.15rem;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .hero-btn.primary {
+      background-color: var(--gcc-accent);
+      color: var(--gcc-dark);
+    }
+    .hero-btn.primary:hover {
+      background-color: #e88d70;
+    }
+    .hero-btn.secondary {
+      background-color: transparent;
+      color: var(--gcc-cream);
+      border: 1.5px solid var(--gcc-cream);
+    }
+    .hero-btn.secondary:hover {
+      background-color: var(--gcc-cream);
+      color: var(--gcc-dark);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1140px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+    }
+
+    section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--gcc-dark);
+      border-bottom: 2px solid var(--gcc-accent);
+      padding-bottom: 0.4rem;
+      font-size: 1.5rem;
+    }
+    h3 {
+      color: var(--gcc-blue);
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .inline-sim-link {
+      color: var(--gcc-blue);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--gcc-accent);
+      text-underline-offset: 3px;
+    }
+    .inline-sim-link:hover {
+      color: #9c3818;
+    }
+
+    /* Formula Boxes */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    .formula-card {
+      background: var(--gcc-cream);
+      border-left: 4px solid var(--gcc-blue);
+      padding: 1rem;
+      border-radius: 4px;
+    }
+    .formula-card.teal { border-left-color: var(--gcc-teal); }
+    .formula-card.coral { border-left-color: var(--gcc-accent); }
+    .formula-card strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .formula-math {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin: 0.4rem 0;
+      color: var(--gcc-dark);
+    }
+
+    /* SVG Diagram Wrapper */
+    .diagram-box {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+      font-style: italic;
+    }
+
+    /* Architecture Cards */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .arch-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+    .arch-card h3 { margin-top: 0.25rem; }
+    .arch-card ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+      width: fit-content;
+    }
+    .badge-sim { background: #e1f0e8; color: #1b5e3a; }
+    .badge-core { background: #fde8e0; color: #9c3818; }
+    .badge-tool { background: #e3edf5; color: #1f496e; }
+
+    .btn-sim {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.65rem 1rem;
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 5px;
+      text-align: center;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-sim:hover {
+      background-color: var(--gcc-accent);
+      color: var(--gcc-dark);
+    }
+
+    /* Comparison Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.75rem;
+      text-align: left;
+    }
+    th { background-color: var(--gcc-dark); color: var(--gcc-cream); }
+    tr:nth-child(even) { background-color: #faf8f5; }
+
+    /* Worked Tutorial Problems Accordion */
+    .tutorial-item {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      background: #faf8f5;
+      overflow: hidden;
+    }
+    .tutorial-q {
+      padding: 1rem 1.25rem;
+      font-weight: 700;
+      color: var(--gcc-dark);
+      background: var(--gcc-cream);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .tutorial-tag {
+      font-size: 0.72rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      background: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .tutorial-body { padding: 1rem 1.25rem; }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--gcc-blue);
+      padding: 0.45rem 0.75rem;
+      background: #eef3f7;
+      border-radius: 4px;
+      width: fit-content;
+      user-select: none;
+    }
+    details summary:hover { background: #dfe9f1; }
+    .solution-box {
+      margin-top: 0.85rem;
+      padding: 1rem 1.25rem;
+      background: #ffffff;
+      border-left: 4px solid var(--gcc-teal);
+      border-radius: 4px;
+      font-size: 0.94rem;
+    }
+    .solution-box code {
+      background: #f4f1ec;
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
+
+  <!-- Hero Section -->
+  <div class="hero">
+    <h1>Digital-to-Analogue Conversion (DAC)</h1>
+    <p>Comprehensive HND lecture notes, ANSI/IEEE 315 reconstruction schematics, static &amp; dynamic error analysis, worked tutorial problems, and interactive circuit simulations.</p>
+    <div class="hero-actions">
+      <a href="zoh-reconstruction.html" class="hero-btn primary">Explore ZOH &amp; Anti-Imaging Filter &rarr;</a>
+      <a href="dac-quiz-and-selector.html" class="hero-btn secondary">Take HND DAC Quiz &amp; Selector &rarr;</a>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Section 1: Signal Reconstruction Chain -->
+    <section>
+      <h2>1. The Digital-to-Analogue Reconstruction Chain</h2>
+      <p>Digital Signal Processors (DSPs) and microcontrollers output discrete-time binary words <code>D[N&minus;1:0]</code> at a uniform update rate <em>f<sub>s</sub></em>. Converting these discrete numbers back into a smooth, continuous-time physical signal requires four stages: <strong>Input Data Latching</strong>, <strong>Decoding &amp; Analogue Scaling</strong>, <strong>Zero-Order Hold (ZOH)</strong>, and <strong>Anti-Imaging Low-Pass Filtering</strong>.</p>
+
+      <!-- Vector ANSI/IEEE Reconstruction Signal Chain Diagram -->
+      <div class="diagram-box">
+        <svg width="920" height="215" viewBox="0 0 920 215" style="max-width:100%; height:auto;" role="img" aria-label="ANSI/IEEE Digital-to-Analogue Reconstruction Block Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#242021"/>
+            </marker>
+          </defs>
+
+          <!-- Digital Bus Input -->
+          <text x="15" y="74" font-family="monospace" font-size="13" font-weight="bold" fill="#242021">Digital</text>
+          <text x="15" y="92" font-family="monospace" font-size="13" font-weight="bold" fill="#242021">D[N-1:0]</text>
+          <line x1="85" y1="85" x2="135" y2="85" stroke="#242021" stroke-width="3" marker-end="url(#arrow)"/>
+          <line x1="102" y1="93" x2="114" y2="77" stroke="#242021" stroke-width="2"/>
+          <text x="108" y="68" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#242021">N</text>
+
+          <!-- Block 1: Input Latch / Register -->
+          <rect x="140" y="42" width="135" height="86" rx="6" fill="#f8f4ee" stroke="#242021" stroke-width="2"/>
+          <text x="207" y="74" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#242021">Synchronous</text>
+          <text x="207" y="92" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#242021">Input Latch</text>
+          <text x="207" y="112" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#5a5350">Deskews Bits</text>
+
+          <!-- Update Clock Input -->
+          <line x1="207" y1="172" x2="207" y2="132" stroke="#d97757" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="207" y="190" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#d97757">Update Clock (fs)</text>
+
+          <line x1="275" y1="85" x2="320" y2="85" stroke="#242021" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <!-- Block 2: DAC Core (Switches + Resistor Network + ZOH) -->
+          <rect x="325" y="42" width="215" height="86" rx="6" fill="#f8f4ee" stroke="#242021" stroke-width="2"/>
+          <text x="432" y="68" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#242021">DAC Core &amp; ZOH</text>
+          <text x="432" y="87" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021">Analogue Switches + Ladder</text>
+          <text x="432" y="109" text-anchor="middle" font-family="monospace" font-size="11" fill="#2b5b84">Holds level for Ts = 1/fs</text>
+
+          <!-- Vref Input -->
+          <line x1="432" y1="172" x2="432" y2="132" stroke="#2b5b84" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="432" y="190" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#2b5b84">Reference (Vref)</text>
+
+          <!-- Staircase wire between DAC Core and LPF -->
+          <line x1="540" y1="85" x2="605" y2="85" stroke="#242021" stroke-width="2" marker-end="url(#arrow)"/>
+          <polyline points="552,72 562,72 562,62 574,62 574,52 586,52" fill="none" stroke="#d97757" stroke-width="2"/>
+          <text x="572" y="42" text-anchor="middle" font-family="monospace" font-size="10" fill="#d97757">Staircase</text>
+
+          <!-- Block 3: Anti-Imaging Reconstruction LPF -->
+          <rect x="610" y="42" width="175" height="86" rx="6" fill="#f8f4ee" stroke="#242021" stroke-width="2"/>
+          <text x="697" y="70" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#242021">Anti-Imaging</text>
+          <text x="697" y="88" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#242021">Low-Pass Filter</text>
+          <text x="697" y="110" text-anchor="middle" font-family="monospace" font-size="11" fill="#5a5350">fc &lt; fs / 2</text>
+
+          <!-- Smooth Analogue Output -->
+          <line x1="785" y1="85" x2="830" y2="85" stroke="#242021" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="840" y="72" font-family="monospace" font-size="13" font-weight="bold" fill="#242021">Smooth</text>
+          <text x="840" y="90" font-family="monospace" font-size="13" font-weight="bold" fill="#242021">Vout(t)</text>
+          <path d="M 840 122 Q 855 95, 870 122 T 900 122" stroke="#2a7b76" stroke-width="2.5" fill="none"/>
+        </svg>
+        <div class="diagram-caption">Figure 1: Complete Digital-to-Analogue Signal Reconstruction Block Diagram (ANSI/IEEE Std 315 conventions).</div>
+      </div>
+
+      <h3>Key Reconstruction Principles</h3>
+      <ul>
+        <li><strong>Synchronous Input Latch:</strong> Registers all <em>N</em> input bits simultaneously on the rising edge of the update clock (<em>f<sub>s</sub></em>) so unequal propagation delays on PCB traces do not cause momentary false codes.</li>
+        <li><strong>Zero-Order Hold (ZOH):</strong> Holds each converted voltage constant across the entire sample period <code>T<sub>s</sub> = 1 / f<sub>s</sub></code>, producing a staircase waveform. In the frequency domain, ZOH multiplies the spectrum by a <code>sinc(f / f<sub>s</sub>)</code> envelope, causing mild high-frequency roll-off (&minus;3.92 dB at the Nyquist frequency <code>f<sub>s</sub> / 2</code>).</li>
+        <li><strong>Anti-Imaging Reconstruction Filter:</strong> Sharp staircase transitions contain high-frequency spectral images centered around multiples of the sampling frequency (<code>k&middot;f<sub>s</sub> &plusmn; f<sub>out</sub></code>). A low-pass reconstruction filter removes these images to recover a smooth analogue waveform. Explore this interactively in the <a href="zoh-reconstruction.html" class="inline-sim-link">ZOH &amp; Reconstruction Filter Demonstrator</a>.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: Ideal DAC Transfer Function & Equations -->
+    <section>
+      <h2>2. Ideal DAC Resolution &amp; Output Equations</h2>
+      <p>An <em>N</em>-bit unipolar DAC maps an unsigned integer digital code <code>D</code> (from <code>0</code> to <code>2<sup>N</sup> &minus; 1</code>) to a proportional analogue output voltage or current. Notice that the maximum output voltage is always <strong>1 LSB below <em>V<sub>ref</sub></em></strong>.</p>
+
+      <div class="formula-grid">
+        <div class="formula-card">
+          <strong>Step Size / Resolution (1 LSB)</strong>
+          <div class="formula-math">V<sub>LSB</sub> = V<sub>ref</sub> / 2<sup>N</sup></div>
+          <div>Analogue output increment produced when the binary code increases by 1.</div>
+        </div>
+        <div class="formula-card teal">
+          <strong>Unipolar Output Voltage</strong>
+          <div class="formula-math">V<sub>out</sub> = V<sub>LSB</sub> &times; D</div>
+          <div>Where <code>D = b<sub>N&minus;1</sub>2<sup>N&minus;1</sup> + &hellip; + b<sub>1</sub>2<sup>1</sup> + b<sub>0</sub>2<sup>0</sup></code>.</div>
+        </div>
+        <div class="formula-card coral">
+          <strong>Full-Scale Output (V<sub>FS</sub>)</strong>
+          <div class="formula-math">V<sub>FS</sub> = V<sub>ref</sub> &middot; (2<sup>N</sup> &minus; 1) / 2<sup>N</sup></div>
+          <div>Output when all bits are <code>1</code> (<code>D = 2<sup>N</sup> &minus; 1</code>). Equal to <code>V<sub>ref</sub> &minus; 1 LSB</code>.</div>
+        </div>
+        <div class="formula-card">
+          <strong>Percentage Resolution</strong>
+          <div class="formula-math">%Res = (1 / (2<sup>N</sup> &minus; 1)) &times; 100%</div>
+          <div>Step size expressed as a percentage of full-scale output <em>V<sub>FS</sub></em>.</div>
+        </div>
+      </div>
+
+      <!-- Vector 3-Bit DAC Transfer Characteristic -->
+      <div class="diagram-box">
+        <svg width="780" height="275" viewBox="0 0 780 275" style="max-width:100%; height:auto;" role="img" aria-label="3-Bit Unipolar DAC Discrete Transfer Characteristic">
+          <text x="390" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#242021">3-Bit Unipolar DAC Output Transfer Characteristic (Vref = 8.0 V, 1 LSB = 1.0 V)</text>
+
+          <!-- Axes -->
+          <line x1="110" y1="225" x2="680" y2="225" stroke="#242021" stroke-width="2"/>
+          <line x1="110" y1="225" x2="110" y2="40" stroke="#242021" stroke-width="2"/>
+
+          <text x="395" y="262" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021">Digital Input Code D (Binary / Decimal)</text>
+          <text x="35" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021" transform="rotate(-90 35 132)">Analogue Output Vout</text>
+
+          <!-- Y-axis Labels -->
+          <g font-family="monospace" font-size="11" fill="#242021" text-anchor="end">
+            <text x="100" y="228">0.0 V (0)</text>
+            <text x="100" y="205">1.0 V (1 LSB)</text>
+            <text x="100" y="182">2.0 V (2 LSB)</text>
+            <text x="100" y="159">3.0 V (3 LSB)</text>
+            <text x="100" y="136">4.0 V (4 LSB)</text>
+            <text x="100" y="113">5.0 V (5 LSB)</text>
+            <text x="100" y="90">6.0 V (6 LSB)</text>
+            <text x="100" y="67">7.0 V (VFS)</text>
+            <text x="100" y="44" fill="#2b5b84" font-weight="bold">8.0 V (Vref)</text>
+          </g>
+
+          <!-- Vref dashed line -->
+          <line x1="110" y1="41" x2="660" y2="41" stroke="#2b5b84" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="655" y="35" text-anchor="end" font-family="monospace" font-size="10.5" fill="#2b5b84">Vref (Unreachable ceiling)</text>
+
+          <!-- VFS dashed line -->
+          <line x1="110" y1="64" x2="625" y2="64" stroke="#d97757" stroke-width="1.2" stroke-dasharray="3,3"/>
+          <text x="530" y="57" text-anchor="end" font-family="monospace" font-size="10.5" font-weight="bold" fill="#d97757">VFS = Vref &minus; 1 LSB = 7/8 Vref</text>
+
+          <!-- Ideal Linear Slope -->
+          <line x1="110" y1="225" x2="625" y2="64" stroke="#2a7b76" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+          <!-- Discrete Output Dots & X-axis labels -->
+          <g font-family="monospace" font-size="11" fill="#242021" text-anchor="middle">
+            <circle cx="110" cy="225" r="5" fill="#d97757"/>
+            <text x="110" y="242">000</text>
+
+            <circle cx="183.5" cy="202" r="5" fill="#d97757"/>
+            <text x="183.5" y="242">001</text>
+
+            <circle cx="257" cy="179" r="5" fill="#d97757"/>
+            <text x="257" y="242">010</text>
+
+            <circle cx="330.5" cy="156" r="5" fill="#d97757"/>
+            <text x="330.5" y="242">011</text>
+
+            <circle cx="404" cy="133" r="5" fill="#d97757"/>
+            <text x="404" y="242">100</text>
+
+            <circle cx="477.5" cy="110" r="5" fill="#d97757"/>
+            <text x="477.5" y="242">101</text>
+
+            <circle cx="551" cy="87" r="5" fill="#d97757"/>
+            <text x="551" y="242">110</text>
+
+            <circle cx="624.5" cy="64" r="5.5" fill="#242021" stroke="#d97757" stroke-width="2"/>
+            <text x="624.5" y="242" font-weight="bold">111</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Figure 2: Discrete output points of a 3-bit unipolar DAC illustrating why V<sub>FS</sub> = V<sub>ref</sub> &minus; 1 LSB.</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Static & Dynamic DAC Errors -->
+    <section>
+      <h2>3. Static &amp; Dynamic DAC Performance Specifications</h2>
+      <p>In closed-loop control systems, audio synthesis, and waveform generation, HND engineers evaluate DAC accuracy using both <strong>Static Linearity</strong> (monotonicity, DNL, INL) and <strong>Dynamic Switching</strong> (major-carry glitch impulse, slew rate, and settling time).</p>
+
+      <!-- Vector Static & Dynamic DAC Errors Diagram -->
+      <div class="diagram-box">
+        <svg width="920" height="305" viewBox="0 0 920 305" style="max-width:100%; height:auto;" role="img" aria-label="DAC Monotonicity, Non-Monotonicity, Major-Carry Glitch, and Settling Time">
+          <!-- Panel A: Monotonic vs Non-Monotonic DAC Output -->
+          <text x="215" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#242021">(a) Monotonicity &amp; DNL &lt; &minus;1 LSB Error</text>
+          <line x1="65" y1="245" x2="385" y2="245" stroke="#242021" stroke-width="2"/>
+          <line x1="65" y1="245" x2="65" y2="45" stroke="#242021" stroke-width="2"/>
+          <text x="225" y="280" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021">Increasing Digital Code (000 &rarr; 111)</text>
+          <text x="22" y="145" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021" transform="rotate(-90 22 145)">Analogue Vout</text>
+
+          <!-- Ideal Monotonic Staircase (Teal) -->
+          <polyline points="
+            65,245 105,245
+            105,215 145,215
+            145,185 185,185
+            185,155 225,155
+            225,125 265,125
+            265,95 305,95
+            305,65 365,65"
+            fill="none" stroke="#2a7b76" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+          <!-- Non-Monotonic Dip at 011 -> 100 (Coral) -->
+          <polyline points="
+            65,245 105,245
+            105,215 145,215
+            145,185 185,185
+            185,148 225,148
+            225,168 265,168
+            265,95 305,95
+            305,65 365,65"
+            fill="none" stroke="#d97757" stroke-width="2.8"/>
+
+          <circle cx="225" cy="158" r="16" fill="none" stroke="#b83b2b" stroke-width="2"/>
+          <text x="246" y="160" font-family="monospace" font-size="10" font-weight="bold" fill="#b83b2b">Non-Monotonic Dip!</text>
+          <text x="246" y="173" font-family="sans-serif" font-size="9.5" fill="#5a5350">Vout drops when code rises</text>
+          <text x="246" y="185" font-family="monospace" font-size="9.5" fill="#5a5350">(011 &rarr; 100, DNL &lt; &minus;1 LSB)</text>
+
+          <!-- Panel B: Major-Carry Glitch, Slew Rate & Settling Time -->
+          <text x="675" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#242021">(b) Major-Carry Glitch, Slew Rate &amp; Settling Time</text>
+          <line x1="485" y1="245" x2="885" y2="245" stroke="#242021" stroke-width="2"/>
+          <line x1="485" y1="245" x2="485" y2="45" stroke="#242021" stroke-width="2"/>
+          <text x="685" y="280" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#242021">Time (t) after Code Update (0111 &rarr; 1000)</text>
+
+          <!-- Target Final Value & +/- 1/2 LSB Settling Band -->
+          <rect x="485" y="88" width="390" height="18" fill="#e1f0e8" opacity="0.85"/>
+          <line x1="485" y1="97" x2="875" y2="97" stroke="#2a7b76" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="872" y="82" text-anchor="end" font-family="monospace" font-size="10" font-weight="bold" fill="#2a7b76">&plusmn;&frac12; LSB Error Band</text>
+
+          <!-- Waveform: Initial level -> Downward Glitch -> Slew Ramp -> Overshoot -> Settled -->
+          <path d="M 485 185 L 540 185 L 552 225 L 564 185 L 635 76 Q 655 62, 675 104 Q 690 112, 710 95 Q 725 92, 745 97 L 875 97"
+                fill="none" stroke="#d97757" stroke-width="2.8"/>
+
+          <!-- Glitch Annotation -->
+          <text x="552" y="238" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#b83b2b">Major-Carry Glitch</text>
+
+          <!-- Slew Rate Annotation -->
+          <line x1="572" y1="175" x2="622" y2="92" stroke="#2b5b84" stroke-width="2" stroke-dasharray="3,2"/>
+          <text x="585" y="128" text-anchor="end" font-family="monospace" font-size="10" font-weight="bold" fill="#2b5b84">Slew Rate</text>
+          <text x="585" y="140" text-anchor="end" font-family="monospace" font-size="9.5" fill="#2b5b84">(&Delta;V / &Delta;t)</text>
+
+          <!-- Settling Time Marker -->
+          <line x1="540" y1="185" x2="540" y2="255" stroke="#242021" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <line x1="722" y1="97" x2="722" y2="255" stroke="#242021" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <line x1="540" y1="252" x2="722" y2="252" stroke="#242021" stroke-width="1.8"/>
+          <text x="631" y="264" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#242021">Settling Time (ts)</text>
+        </svg>
+        <div class="diagram-caption">Figure 3: (a) Non-monotonic dip when DNL &lt; &minus;1 LSB; (b) Major-carry switching glitch, op-amp slew rate limit, and settling time (t<sub>s</sub>) into the &plusmn;&frac12; LSB band.</div>
+      </div>
+
+      <div class="formula-grid">
+        <div class="formula-card teal">
+          <strong>Monotonicity Guarantee</strong>
+          <div class="formula-math">DNL &ge; &minus;1 LSB</div>
+          <div>A DAC is <strong>monotonic</strong> if its analogue output never decreases when the digital input code increases. Guaranteed whenever <code>|DNL| &lt; 1 LSB</code>.</div>
+        </div>
+        <div class="formula-card coral">
+          <strong>Major-Carry Glitch Impulse</strong>
+          <div class="formula-math">0111<sub>2</sub> &rarr; 1000<sub>2</sub></div>
+          <div>Occurs at mid-scale when all bits switch simultaneously. If lower bits turn off slightly before the MSB turns on, the output briefly dips toward <code>0000<sub>2</sub></code>. Solved by <a href="segmented-dac.html" class="inline-sim-link">Segmented / Thermometer Decoding</a>.</div>
+        </div>
+        <div class="formula-card">
+          <strong>Slew Rate &amp; Settling Time (t<sub>s</sub>)</strong>
+          <div class="formula-math">SR = dV<sub>out</sub> / dt |<sub>max</sub></div>
+          <div><strong>Settling time (t<sub>s</sub>)</strong> is the time from code update until <em>V<sub>out</sub></em> enters and stays within <code>&plusmn;&frac12; LSB</code> of its final value, limiting maximum update rate <code>f<sub>s(max)</sub> &lt; 1 / t<sub>s</sub></code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: DAC Architectures & Interactive Circuit Simulations -->
+    <section>
+      <h2>4. DAC Architectures &amp; Interactive Circuit Simulations</h2>
+      <p>Different DAC topologies trade off <strong>resistor matching tolerances</strong>, <strong>monotonicity</strong>, <strong>switching glitch energy</strong>, and <strong>circuit cost</strong>. Launch each interactive simulation below to inspect live ANSI/IEEE schematics and waveforms:</p>
+
+      <div class="arch-grid">
+
+        <!-- 0. ZOH & Anti-Imaging Filter -->
+        <div class="arch-card">
+          <div>
+            <span class="badge badge-core">Reconstruction Demonstrator</span>
+            <h3>0. Zero-Order Hold (ZOH) &amp; Filter</h3>
+            <p>Visualizes staircase DAC output holding, the resulting <code>sinc(f/f<sub>s</sub>)</code> frequency roll-off, spectral imaging at multiples of <em>f<sub>s</sub></em>, and active low-pass reconstruction smoothing.</p>
+            <ul>
+              <li><strong>Key Concept:</strong> <code>sinc</code> aperture attenuation &amp; image rejection</li>
+              <li><strong>Interactive Controls:</strong> Adjust <em>f<sub>out</sub></em>, <em>f<sub>s</sub></em>, and filter order</li>
+            </ul>
+          </div>
+          <a href="zoh-reconstruction.html" class="btn-sim">Launch ZOH &amp; Filter Demonstrator &rarr;</a>
+        </div>
+
+        <!-- 1. Binary-Weighted Resistor DAC -->
+        <div class="arch-card">
+          <div>
+            <span class="badge badge-sim">Interactive Simulation</span>
+            <h3>1. 4-Bit Binary-Weighted Resistor DAC</h3>
+            <p>Uses an inverting op-amp summing amplifier with binary-weighted input resistors (<code>R, 2R, 4R, 8R</code>). Simple in concept, but impractical above 8 bits because the resistor ratio <code>2<sup>N&minus;1</sup>:1</code> becomes impossible to match accurately on an IC.</p>
+            <ul>
+              <li><strong>Resistor Spread:</strong> <code>R<sub>LSB</sub> / R<sub>MSB</sub> = 2<sup>N&minus;1</sup></code> (e.g., 128:1 at 8 bits)</li>
+              <li><strong>Output Polarity:</strong> Inverted (<code>V<sub>out</sub> &le; 0 V</code> for positive <em>V<sub>ref</sub></em>)</li>
+            </ul>
+          </div>
+          <a href="binary-weighted-dac.html" class="btn-sim">Launch Binary-Weighted Simulation &rarr;</a>
+        </div>
+
+        <!-- 2. R-2R Ladder DAC -->
+        <div class="arch-card">
+          <div>
+            <span class="badge badge-sim">Interactive Simulation</span>
+            <h3>2. 4-Bit R-2R Ladder DAC</h3>
+            <p>Solves the wide resistor spread problem by using only two resistor values (<code>R</code> and <code>2R</code>), regardless of bit count. Toggle between <strong>Voltage-Mode</strong> (Thévenin divider) and <strong>Current-Mode</strong> (constant ground-potential virtual-earth switching).</p>
+            <ul>
+              <li><strong>Key Advantage:</strong> Easy monolithic IC laser trimming; constant <em>R</em> impedance</li>
+              <li><strong>Applications:</strong> General-purpose precision DACs, multiplying DACs</li>
+            </ul>
+          </div>
+          <a href="r2r-ladder-dac.html" class="btn-sim">Launch R-2R Ladder Simulation &rarr;</a>
+        </div>
+
+        <!-- 3. Segmented / Thermometer-Coded DAC -->
+        <div class="arch-card">
+          <div>
+            <span class="badge badge-core">Interactive Simulation</span>
+            <h3>3. Segmented / Thermometer-Coded DAC</h3>
+            <p>Decodes upper MSBs into <code>2<sup>M</sup> &minus; 1</code> equal current sources that switch on sequentially like a thermometer. Eliminates major-carry glitches and guarantees <strong>strict monotonicity</strong>.</p>
+            <ul>
+              <li><strong>Key Advantage:</strong> Zero major-carry switching glitch; guaranteed monotonic</li>
+              <li><strong>Applications:</strong> High-speed video DACs, RF waveform synthesis, Hi-Fi audio</li>
+            </ul>
+          </div>
+          <a href="segmented-dac.html" class="btn-sim">Launch Segmented DAC Simulation &rarr;</a>
+        </div>
+
+        <!-- 4. PWM + Low-Pass Filter DAC -->
+        <div class="arch-card">
+          <div>
+            <span class="badge badge-core">Interactive Simulation</span>
+            <h3>4. PWM + Active Low-Pass Filter DAC</h3>
+            <p>Generates an analogue DC level from a single microcontroller digital timer pin by varying pulse duty cycle (<code>D = t<sub>on</sub> / T<sub>pwm</sub></code>) and extracting the average voltage with a low-pass filter.</p>
+            <ul>
+              <li><strong>Trade-off:</strong> Lower filter <em>f<sub>c</sub></em> reduces output ripple but increases settling time</li>
+              <li><strong>Applications:</strong> Low-cost microcontroller motor/LED/setpoint control</li>
+            </ul>
+          </div>
+          <a href="pwm-dac.html" class="btn-sim">Launch PWM DAC Simulation &rarr;</a>
+        </div>
+
+        <!-- 5. HND DAC Quiz & Topology Selector -->
+        <div class="arch-card">
+          <div>
+            <span class="badge badge-tool">Assessment &amp; Design Tool</span>
+            <h3>5. HND DAC Quiz &amp; Topology Selector</h3>
+            <p>Enter engineering requirements (bit resolution, update speed, monotonicity priority, cost/pin count) to identify the ideal DAC architecture, then complete a 10-question SQA HND self-assessment quiz.</p>
+            <ul>
+              <li><strong>Interactive Tool:</strong> Spec-driven DAC architecture recommender</li>
+              <li><strong>Self-Check:</strong> 10 graded MCQs with instant worked feedback</li>
+            </ul>
+          </div>
+          <a href="dac-quiz-and-selector.html" class="btn-sim">Open DAC Quiz &amp; Selector &rarr;</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 5: Engineering Selection Matrix -->
+    <section>
+      <h2>5. Engineering Selection Matrix</h2>
+      <p>Use this comparison table when justifying DAC architecture choices in HND laboratory reports and system design assignments (or test scenarios in the <a href="dac-quiz-and-selector.html" class="inline-sim-link">DAC Topology Selector</a>):</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Architecture</th>
+            <th>Component Values</th>
+            <th>Monotonicity</th>
+            <th>Glitch Energy</th>
+            <th>Primary Engineering Strengths &amp; Limitations</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><a href="binary-weighted-dac.html" class="inline-sim-link">Binary-Weighted</a></strong></td>
+            <td><code>R, 2R, &hellip;, 2<sup>N&minus;1</sup>R</code></td>
+            <td>Poor above 8 bits</td>
+            <td>High at major carry</td>
+            <td>Simple educational circuit; huge resistor spread limits resolution to &le; 8 bits</td>
+          </tr>
+          <tr>
+            <td><strong><a href="r2r-ladder-dac.html" class="inline-sim-link">R-2R Ladder</a></strong></td>
+            <td>Only <code>R</code> and <code>2R</code></td>
+            <td>Good (10&ndash;14 bits)</td>
+            <td>Moderate at major carry</td>
+            <td>Industry standard for general-purpose &amp; multiplying DACs; easy IC matching</td>
+          </tr>
+          <tr>
+            <td><strong><a href="segmented-dac.html" class="inline-sim-link">Thermometer / Segmented</a></strong></td>
+            <td><code>2<sup>M</sup> &minus; 1</code> equal sources</td>
+            <td>Guaranteed monotonic</td>
+            <td>Very Low (glitch-free)</td>
+            <td>Best dynamic linearity for high-speed RF, video, and precision audio DACs</td>
+          </tr>
+          <tr>
+            <td><strong><a href="pwm-dac.html" class="inline-sim-link">PWM + LPF</a></strong></td>
+            <td>1 GPIO pin + R &amp; C</td>
+            <td>Guaranteed monotonic</td>
+            <td>Continuous carrier ripple</td>
+            <td>Lowest cost on microcontrollers; slow settling time due to low-pass filter</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 6: Worked HND Tutorial Problems -->
+    <section>
+      <h2>6. Worked HND Tutorial Problems</h2>
+      <p>Attempt each problem independently before expanding the worked engineering solution. These cover all key DAC calculations assessed in SQA HND Electronic Engineering units.</p>
+
+      <!-- Problem 1: LSB Step & Full-Scale Output -->
+      <div class="tutorial-item">
+        <div class="tutorial-q">
+          <span>Problem 1: Step Voltage (1 LSB), Full-Scale Output (V<sub>FS</sub>) &amp; Code Calculation</span>
+          <span class="tutorial-tag">Resolution &amp; V<sub>FS</sub></span>
+        </div>
+        <div class="tutorial-body">
+          <p>A 10-bit unipolar DAC operates with a precision reference voltage <code>V<sub>ref</sub> = 4.096 V</code>. Calculate: (a) the step size (<code>V<sub>LSB</sub></code>), (b) the maximum full-scale output voltage (<code>V<sub>FS</sub></code>), and (c) the analogue output voltage when the input binary code is <code>10 1100 1000<sub>2</sub></code>.</p>
+          <details>
+            <summary>Show Worked Solution</summary>
+            <div class="solution-box">
+              <p><strong>(a) Step Size (1 LSB):</strong><br/>
+              <code>V<sub>LSB</sub> = V<sub>ref</sub> / 2<sup>N</sup> = 4.096 V / 2<sup>10</sup> = 4.096 V / 1,024 = 4.00 mV</code></p>
+              <p><strong>(b) Full-Scale Output Voltage (V<sub>FS</sub>):</strong><br/>
+              <code>V<sub>FS</sub> = V<sub>ref</sub> &middot; (2<sup>N</sup> &minus; 1) / 2<sup>N</sup> = 4.096 V &times; (1,023 / 1,024) = 4.092 V</code><br/>
+              (Equivalently: <code>V<sub>FS</sub> = V<sub>ref</sub> &minus; 1 LSB = 4.096 V &minus; 0.004 V = 4.092 V</code>.)</p>
+              <p><strong>(c) Analogue Output for <code>10 1100 1000<sub>2</sub></code>:</strong><br/>
+              Convert binary to decimal: <code>D = 512 + 128 + 64 + 8 = 712</code><br/>
+              <code>V<sub>out</sub> = D &times; V<sub>LSB</sub> = 712 &times; 4.00 mV = 2.848 V</code></p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Problem 2: Binary-Weighted Resistor Values & Currents -->
+      <div class="tutorial-item">
+        <div class="tutorial-q">
+          <span>Problem 2: 4-Bit Binary-Weighted Resistor DAC Design</span>
+          <span class="tutorial-tag">Binary-Weighted</span>
+        </div>
+        <div class="tutorial-body">
+          <p>An inverting 4-bit binary-weighted op-amp DAC uses <code>V<sub>ref</sub> = +5.00 V</code>, an MSB resistor <code>R<sub>MSB</sub> = 10 k&Omega;</code>, and a feedback resistor <code>R<sub>f</sub> = 5.0 k&Omega;</code>. Determine: (a) the required resistor values for the remaining three bits, and (b) the output voltage <code>V<sub>out</sub></code> when the digital input is <code>1011<sub>2</sub></code>.</p>
+          <details>
+            <summary>Show Worked Solution</summary>
+            <div class="solution-box">
+              <p><strong>(a) Binary-Weighted Resistor Values:</strong><br/>
+              Each lower bit doubles the resistance: <code>R<sub>MSB</sub> = 10 k&Omega;</code>, <code>R<sub>2</sub> = 20 k&Omega;</code>, <code>R<sub>1</sub> = 40 k&Omega;</code>, <code>R<sub>LSB</sub> = 80 k&Omega;</code>.</p>
+              <p><strong>(b) Output Voltage for <code>1011<sub>2</sub></code> (b<sub>3</sub>=1, b<sub>2</sub>=0, b<sub>1</sub>=1, b<sub>0</sub>=1):</strong><br/>
+              Branch currents into the virtual-earth summing node:<br/>
+              <code>I<sub>total</sub> = (5 V / 10 k&Omega;) + 0 + (5 V / 40 k&Omega;) + (5 V / 80 k&Omega;) = 0.500 mA + 0.125 mA + 0.0625 mA = 0.6875 mA</code><br/>
+              <code>V<sub>out</sub> = &minus;I<sub>total</sub> &times; R<sub>f</sub> = &minus;0.6875 mA &times; 5.0 k&Omega; = &minus;3.4375 V</code> (see <a href="binary-weighted-dac.html" class="inline-sim-link">Binary-Weighted Simulation</a>).</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Problem 3: Slew Rate & Settling Time -->
+      <div class="tutorial-item">
+        <div class="tutorial-q">
+          <span>Problem 3: Output Op-Amp Slew Rate &amp; Settling Time Limits</span>
+          <span class="tutorial-tag">Dynamic Timing</span>
+        </div>
+        <div class="tutorial-body">
+          <p>A 12-bit DAC with <code>V<sub>ref</sub> = 5.00 V</code> drives an output buffer amplifier with a slew rate of <code>SR = 2.5 V/&mu;s</code> and a small-signal ring/damping time of <code>0.8 &mu;s</code>. (a) Estimate the total full-scale settling time <code>t<sub>s</sub></code> for a <code>0 V &rarr; V<sub>FS</sub></code> step, and (b) determine the maximum reliable sample update rate <code>f<sub>s(max)</sub></code>.</p>
+          <details>
+            <summary>Show Worked Solution</summary>
+            <div class="solution-box">
+              <p><strong>(a) Full-Scale Step &amp; Total Settling Time (t<sub>s</sub>):</strong><br/>
+              <code>V<sub>FS</sub> = 5.00 V &times; (4,095 / 4,096) &approx; 4.9988 V</code><br/>
+              Slew time: <code>t<sub>slew</sub> = &Delta;V / SR = 4.9988 V / (2.5 V/&mu;s) &approx; 2.00 &mu;s</code><br/>
+              Total settling time: <code>t<sub>s</sub> = t<sub>slew</sub> + t<sub>ring</sub> = 2.00 &mu;s + 0.80 &mu;s = 2.80 &mu;s</code></p>
+              <p><strong>(b) Maximum Sample Update Rate:</strong><br/>
+              <code>f<sub>s(max)</sub> = 1 / t<sub>s</sub> = 1 / 2.80 &mu;s &approx; 357.1 kSamples/s</code>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Problem 4: DNL, INL & Monotonicity Verification -->
+      <div class="tutorial-item">
+        <div class="tutorial-q">
+          <span>Problem 4: DNL Calculation &amp; Monotonicity Assessment</span>
+          <span class="tutorial-tag">Linearity</span>
+        </div>
+        <div class="tutorial-body">
+          <p>A 3-bit DAC has an ideal step size <code>V<sub>LSB</sub> = 0.500 V</code>. During bench testing, the measured outputs for consecutive codes <code>011<sub>2</sub></code> and <code>100<sub>2</sub></code> are <code>V(011) = 1.52 V</code> and <code>V(100) = 1.47 V</code>. Calculate the Differential Non-Linearity (<code>DNL</code>) at code <code>100<sub>2</sub></code> in LSBs and state whether the DAC is monotonic.</p>
+          <details>
+            <summary>Show Worked Solution</summary>
+            <div class="solution-box">
+              <p><strong>Step Change (&Delta;V) at <code>011 &rarr; 100</code>:</strong><br/>
+              <code>&Delta;V = V(100) &minus; V(011) = 1.47 V &minus; 1.52 V = &minus;0.05 V</code></p>
+              <p><strong>Differential Non-Linearity (DNL):</strong><br/>
+              <code>DNL = (&Delta;V &minus; V<sub>LSB</sub>) / V<sub>LSB</sub> = (&minus;0.05 V &minus; 0.500 V) / 0.500 V = &minus;0.55 V / 0.500 V = &minus;1.10 LSB</code></p>
+              <p><strong>Monotonicity Conclusion:</strong><br/>
+              Because <code>DNL = &minus;1.10 LSB &lt; &minus;1.00 LSB</code> (the output voltage decreased when the input code increased), this DAC is <strong>non-monotonic</strong>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <footer>
+    Glasgow Clyde College &bull; HND Electronic Engineering &bull; Digital-to-Analogue Conversion Interactive Teaching Suite
+  </footer>
+
+</body>
+</html>

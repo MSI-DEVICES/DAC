@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0. Zero-Order Hold (ZOH) &amp; Anti-Imaging Filter Demonstrator &mdash; Glasgow Clyde College &bull; HND Electronics</title>
+  <style>
+    :root {
+      --gcc-dark: #242021;
+      --gcc-cream: #f8f4ee;
+      --gcc-accent: #d97757;
+      --gcc-blue: #2b5b84;
+      --gcc-teal: #2a7b76;
+      --bg-page: #f4f1ec;
+      --card-bg: #ffffff;
+      --border-color: #dcd6ce;
+      --text-main: #242021;
+      --text-muted: #5a5350;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .sub-hero {
+      background-color: var(--gcc-dark);
+      color: var(--gcc-cream);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid #3a3436;
+    }
+    .sub-hero h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+    }
+    .sub-hero p {
+      margin: 0 auto;
+      max-width: 780px;
+      color: #d6cfc7;
+      font-size: 0.96rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .panel-title {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      color: var(--gcc-dark);
+      border-bottom: 2px solid var(--gcc-accent);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.15rem;
+      align-items: end;
+    }
+    .control-group {
+      background: var(--gcc-cream);
+      padding: 0.9rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 0.45rem;
+      color: var(--gcc-dark);
+    }
+    .control-group label span {
+      font-family: monospace;
+      color: var(--gcc-blue);
+      font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gcc-accent);
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid #bfb8ae;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--gcc-dark);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      align-items: center;
+    }
+    .preset-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 0.35rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .btn-preset {
+      background: #eae4dc;
+      color: var(--gcc-dark);
+      border: 1px solid #cfc8be;
+    }
+    .btn-preset:hover {
+      background: var(--gcc-dark);
+      color: var(--gcc-cream);
+    }
+    .btn-action {
+      background: var(--gcc-teal);
+      color: #fff;
+    }
+    .btn-action:hover {
+      background: #21635f;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--gcc-blue);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+    }
+    .metric-card.coral { border-left-color: var(--gcc-accent); }
+    .metric-card.teal { border-left-color: var(--gcc-teal); }
+    .metric-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-family: monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gcc-dark);
+      margin-top: 0.2rem;
+    }
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .plots-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .svg-wrap {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 16px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .theory-note {
+      background: var(--gcc-cream);
+      border-left: 4px solid var(--gcc-accent);
+      padding: 1rem 1.25rem;
+      border-radius: 5px;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- UNIVERSAL HND ELECTRONICS DAC NAVIGATION HEADER -->
+<style>
+  .gcc-nav {
+    background-color: #242021;
+    color: #f8f4ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #d97757;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .gcc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #f8f4ee;
+  }
+  .gcc-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcc-brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gcc-brand-sub {
+    font-size: 0.75rem;
+    color: #c8c0b8;
+  }
+  .gcc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gcc-links a {
+    color: #f8f4ee;
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.42rem 0.68rem;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .gcc-links a:hover,
+  .gcc-links a.active {
+    background-color: #f8f4ee;
+    color: #242021;
+  }
+  .gcc-links a.home-btn {
+    background-color: #d97757;
+    color: #242021;
+  }
+  .gcc-links a.home-btn:hover,
+  .gcc-links a.home-btn.active {
+    background-color: #f8f4ee;
+    color: #242021;
+    outline: 2px solid #d97757;
+  }
+</style>
+
+<header class="gcc-nav">
+  <a href="index.html" class="gcc-brand">
+    <svg width="38" height="38" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect width="100" height="100" rx="12" fill="#242021"/>
+      <path d="M12 62 C 32 18, 72 18, 88 72 C 70 30, 36 30, 22 65 Z" fill="#f8f4ee"/>
+    </svg>
+    <div class="gcc-brand-text">
+      <span class="gcc-brand-title">Glasgow Clyde College</span>
+      <span class="gcc-brand-sub">HND Electronic Engineering &bull; DAC Suite</span>
+    </div>
+  </a>
+  <nav aria-label="DAC Simulations Navigation">
+    <ul class="gcc-links" id="gccNavLinks">
+      <li><a href="index.html" class="home-btn">Theory &amp; Index</a></li>
+      <li><a href="zoh-reconstruction.html">0. ZOH &amp; Filter</a></li>
+      <li><a href="binary-weighted-dac.html">1. Binary-Weighted</a></li>
+      <li><a href="r2r-ladder-dac.html">2. R-2R Ladder</a></li>
+      <li><a href="segmented-dac.html">3. Segmented</a></li>
+      <li><a href="pwm-dac.html">4. PWM DAC</a></li>
+      <li><a href="dac-quiz-and-selector.html">Quiz &amp; Selector</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const links = document.querySelectorAll("#gccNavLinks a");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      const href = link.getAttribute("href");
+      if (href === path) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
+
+  <div class="sub-hero">
+    <h1>0. Zero-Order Hold (ZOH) &amp; Anti-Imaging Filter Demonstrator</h1>
+    <p>Visualize staircase DAC holding, sinc(f/f<sub>s</sub>) aperture roll-off, spectral imaging at multiples of f<sub>s</sub>, and active low-pass reconstruction smoothing.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Interactive Controls -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Signal &amp; Reconstruction Filter Parameters</span>
+        <button id="toggleAnimBtn" class="btn-action">Pause Sweep</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="foutSlider">Target Sine Frequency (f<sub>out</sub>) <span id="foutVal">2.0 kHz</span></label>
+          <input type="range" id="foutSlider" min="0.5" max="10.0" step="0.5" value="2.0" />
+        </div>
+
+        <div class="control-group">
+          <label for="fsSlider">DAC Update Rate (f<sub>s</sub>) <span id="fsVal">16.0 kHz</span></label>
+          <input type="range" id="fsSlider" min="8.0" max="40.0" step="1.0" value="16.0" />
+        </div>
+
+        <div class="control-group">
+          <label for="filterType">Reconstruction Filter Topology</label>
+          <select id="filterType">
+            <option value="none">None (Raw ZOH Staircase Output)</option>
+            <option value="rc1">1st-Order Passive RC Filter (&minus;20 dB/dec)</option>
+            <option value="butter4" selected>4th-Order Butterworth Active LPF (&minus;80 dB/dec)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="fcSlider">LPF Cutoff Frequency (f<sub>c</sub>) <span id="fcVal">6.0 kHz</span></label>
+          <input type="range" id="fcSlider" min="1.0" max="20.0" step="0.5" value="6.0" />
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">HND Lab Scenarios:</span>
+        <button class="btn-preset" onclick="applyPreset(2.0, 24.0, 'butter4', 8.0)">1. Clean Oversampled Audio</button>
+        <button class="btn-preset" onclick="applyPreset(2.0, 12.0, 'none', 6.0)">2. Raw ZOH Staircase (No Filter)</button>
+        <button class="btn-preset" onclick="applyPreset(2.0, 12.0, 'rc1', 4.0)">3. Weak 1st-Order RC Filter</button>
+        <button class="btn-preset" onclick="applyPreset(6.0, 14.0, 'none', 7.0)">4. Near-Nyquist Sinc Droop</button>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Cards -->
+    <div class="telemetry-grid">
+      <div class="metric-card">
+        <div class="metric-title">Oversampling Ratio (f<sub>s</sub> / f<sub>out</sub>)</div>
+        <div class="metric-val" id="osrMetric">8.0 &times;</div>
+        <div class="metric-sub" id="nyquistStatus">Nyquist limit f<sub>N</sub> = 8.0 kHz</div>
+      </div>
+      <div class="metric-card coral">
+        <div class="metric-title">ZOH Sinc Droop at f<sub>out</sub></div>
+        <div class="metric-val" id="sincMetric">&minus;0.22 dB</div>
+        <div class="metric-sub">20&middot;log<sub>10</sub>|sinc(f<sub>out</sub> / f<sub>s</sub>)|</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-title">1st Spectral Image (f<sub>s</sub> &minus; f<sub>out</sub>)</div>
+        <div class="metric-val" id="imageFreqMetric">14.0 kHz</div>
+        <div class="metric-sub" id="imageAttenMetric">Image suppressed by &minus;29.4 dB</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Output Signal Purity</div>
+        <div class="metric-val" id="purityMetric">Smooth Analogue</div>
+        <div class="metric-sub" id="filterSummary">4th-Order Butterworth @ 6.0 kHz</div>
+      </div>
+    </div>
+
+    <!-- Synchronised Plots -->
+    <div class="plots-grid">
+
+      <!-- Time-Domain Waveform Plot -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Time-Domain Reconstruction Waveform (0 to 1.0 ms Window)</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:#2b5b84; border-bottom: 2px dashed #2b5b84;"></span> Ideal Target Sine Wave</div>
+          <div class="legend-item"><span class="swatch" style="background:#d97757;"></span> Raw DAC Zero-Order Hold (ZOH) Staircase</div>
+          <div class="legend-item"><span class="swatch" style="background:#2a7b76;"></span> Reconstructed Output After Filter</div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="timeSvg" width="1060" height="280" viewBox="0 0 1060 280" style="max-width:100%; height:auto;"></svg>
+        </div>
+      </div>
+
+      <!-- Frequency-Domain Spectral Plot -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Frequency-Domain Spectrum: Fundamental, Sinc(f/f<sub>s</sub>) Envelope &amp; Spectral Images (0 to 45 kHz)</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:#2a7b76;"></span> Desired Fundamental (f<sub>out</sub>)</div>
+          <div class="legend-item"><span class="swatch" style="background:#d97757;"></span> Unwanted Spectral Images (k&middot;f<sub>s</sub> &plusmn; f<sub>out</sub>)</div>
+          <div class="legend-item"><span class="swatch" style="background:#2b5b84;"></span> ZOH |sinc(f/f<sub>s</sub>)| Envelope</div>
+          <div class="legend-item"><span class="swatch" style="background:#242021;"></span> Anti-Imaging Filter Response |H(f)|</div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="freqSvg" width="1060" height="295" viewBox="0 0 1060 295" style="max-width:100%; height:auto;"></svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Engineering Explanation -->
+    <div class="theory-note">
+      <strong>HND Engineering Key Takeaway:</strong> A DAC does not output infinitely narrow impulses; instead, its internal latch holds each voltage constant for one clock period <code>T<sub>s</sub> = 1 / f<sub>s</sub></code> (a <strong>Zero-Order Hold</strong>). Mathematically, convolving samples with a rectangular pulse of width <em>T<sub>s</sub></em> multiplies the output spectrum by <code>|sinc(f / f<sub>s</sub>)| = |sin(&pi;f/f<sub>s</sub>) / (&pi;f/f<sub>s</sub>)|</code>, creating spectral nulls at integer multiples of <em>f<sub>s</sub></em> and causing a <strong>&minus;3.92 dB roll-off</strong> at the Nyquist limit (<code>f<sub>s</sub>/2</code>). A steep anti-imaging low-pass filter removes the residual image frequencies (<code>f<sub>s</sub> &minus; f<sub>out</sub></code>, <code>f<sub>s</sub> + f<sub>out</sub></code>, etc.) to yield a clean sine wave.
+    </div>
+
+  </div>
+
+  <footer>
+    Glasgow Clyde College &bull; HND Electronic Engineering &bull; DAC Reconstruction &amp; Anti-Imaging Demonstrator
+  </footer>
+
+  <script>
+    const foutSlider = document.getElementById("foutSlider");
+    const fsSlider = document.getElementById("fsSlider");
+    const filterTypeSel = document.getElementById("filterType");
+    const fcSlider = document.getElementById("fcSlider");
+    const toggleAnimBtn = document.getElementById("toggleAnimBtn");
+
+    let phase = 0;
+    let animating = true;
+    let lastTime = performance.now();
+
+    toggleAnimBtn.addEventListener("click", () => {
+      animating = !animating;
+      toggleAnimBtn.textContent = animating ? "Pause Sweep" : "Resume Sweep";
+      if (animating) {
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+    });
+
+    function applyPreset(fout, fs, filter, fc) {
+      foutSlider.value = fout;
+      fsSlider.value = fs;
+      filterTypeSel.value = filter;
+      fcSlider.value = fc;
+      render();
+    }
+
+    function sinc(x) {
+      if (Math.abs(x) < 1e-6) return 1.0;
+      const pix = Math.PI * x;
+      return Math.sin(pix) / pix;
+    }
+
+    function filterMag(f, fc, type) {
+      if (type === "none") return 1.0;
+      const ratio = f / fc;
+      if (type === "rc1") {
+        return 1.0 / Math.sqrt(1.0 + Math.pow(ratio, 2));
+      }
+      return 1.0 / Math.sqrt(1.0 + Math.pow(ratio, 8));
+    }
+
+    function render() {
+      const fout = parseFloat(foutSlider.value);
+      const fs = parseFloat(fsSlider.value);
+      const ftype = filterTypeSel.value;
+      const fc = parseFloat(fcSlider.value);
+
+      document.getElementById("foutVal").textContent = fout.toFixed(1) + " kHz";
+      document.getElementById("fsVal").textContent = fs.toFixed(1) + " kHz";
+      document.getElementById("fcVal").textContent = fc.toFixed(1) + " kHz";
+      fcSlider.disabled = (ftype === "none");
+
+      const osr = fs / fout;
+      const fNyq = fs / 2.0;
+      const sincFund = Math.abs(sinc(fout / fs));
+      const sincDb = 20 * Math.log10(Math.max(sincFund, 1e-4));
+
+      const fImg1 = Math.abs(fs - fout);
+      const imgSinc = Math.abs(sinc(fImg1 / fs));
+      const imgH = filterMag(fImg1, fc, ftype);
+      const fundH = filterMag(fout, fc, ftype);
+      const totalImgGain = (imgSinc * imgH) / Math.max(sincFund * fundH, 1e-5);
+      const imgAttenDb = 20 * Math.log10(Math.max(totalImgGain, 1e-5));
+
+      document.getElementById("osrMetric").textContent = osr.toFixed(1) + " ×";
+      document.getElementById("nyquistStatus").textContent =
+        fout >= fNyq
+          ? "WARNING: fout ≥ fN (" + fNyq.toFixed(1) + " kHz)"
+          : "Nyquist limit fN = " + fNyq.toFixed(1) + " kHz";
+      document.getElementById("sincMetric").textContent = sincDb.toFixed(2) + " dB";
+      document.getElementById("imageFreqMetric").textContent = fImg1.toFixed(1) + " kHz";
+      document.getElementById("imageAttenMetric").textContent =
+        "Image level: " + imgAttenDb.toFixed(1) + " dB vs fundamental";
+
+      let purity = "Stepped Staircase";
+      let fDesc = "No reconstruction filter active";
+      if (ftype === "rc1") {
+        purity = imgAttenDb < -20 ? "Moderately Smooth" : "Visible Step Ripple";
+        fDesc = "1st-Order RC @ " + fc.toFixed(1) + " kHz";
+      } else if (ftype === "butter4") {
+        purity = imgAttenDb < -35 ? "Clean Analogue Sine" : "High Cutoff Ripple";
+        fDesc = "4th-Order Butterworth @ " + fc.toFixed(1) + " kHz";
+      }
+      document.getElementById("purityMetric").textContent = purity;
+      document.getElementById("filterSummary").textContent = fDesc;
+
+      drawTimeDomain(fout, fs, ftype, fc);
+      drawFreqDomain(fout, fs, ftype, fc);
+    }
+
+    function drawTimeDomain(fout, fs, ftype, fc) {
+      const svg = document.getElementById("timeSvg");
+      const W = 1060, H = 280;
+      const padL = 62, padR = 25, padT = 22, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const midY = padT + plotH / 2;
+      const amp = plotH * 0.41;
+
+      const tWindowMs = 1.0;
+      const Ts = 1.0 / fs;
+
+      let idealPts = [];
+      let zohPts = [];
+      let filteredPts = [];
+
+      const Ngrid = 900;
+      const dt = tWindowMs / Ngrid;
+      const preSteps = 450;
+      let y1 = 0, y2 = 0, y3 = 0, y4 = 0;
+      const alpha = (2 * Math.PI * fc * dt) / (1 + 2 * Math.PI * fc * dt);
+      const a4 = (2 * Math.PI * (fc * 1.18) * dt) / (1 + 2 * Math.PI * (fc * 1.18) * dt);
+
+      for (let i = -preSteps; i <= Ngrid; i++) {
+        const t = i * dt;
+        const sampleIdx = Math.floor((t + 1e-9) / Ts);
+        const tSample = sampleIdx * Ts;
+        const zohVal = Math.sin(2 * Math.PI * fout * tSample + phase);
+
+        if (ftype === "none") {
+          y4 = zohVal;
+        } else if (ftype === "rc1") {
+          y1 = y1 + alpha * (zohVal - y1);
+          y4 = y1;
+        } else {
+          y1 += a4 * (zohVal - y1);
+          y2 += a4 * (y1 - y2);
+          y3 += a4 * (y2 - y3);
+          y4 += a4 * (y3 - y4);
+        }
+
+        if (i >= 0) {
+          const x = padL + (t / tWindowMs) * plotW;
+          const idealVal = Math.sin(2 * Math.PI * fout * t + phase);
+          idealPts.push(`${x.toFixed(1)},${(midY - idealVal * amp).toFixed(1)}`);
+          zohPts.push(`${x.toFixed(1)},${(midY - zohVal * amp).toFixed(1)}`);
+          filteredPts.push(`${x.toFixed(1)},${(midY - y4 * amp).toFixed(1)}`);
+        }
+      }
+
+      let sampleDots = "";
+      const numSamples = Math.floor(tWindowMs / Ts);
+      for (let k = 0; k <= numSamples; k++) {
+        const tS = k * Ts;
+        const x = padL + (tS / tWindowMs) * plotW;
+        const val = Math.sin(2 * Math.PI * fout * tS + phase);
+        const y = midY - val * amp;
+        sampleDots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#d97757" stroke="#242021" stroke-width="1"/>`;
+      }
+
+      let gridHtml = "";
+      for (let m = 0; m <= 10; m++) {
+        const gx = padL + (m / 10) * plotW;
+        gridHtml += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${gx}" y="${H - 14}" text-anchor="middle" font-family="monospace" font-size="11" fill="#5a5350">${(m * 0.1).toFixed(1)} ms</text>`;
+      }
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="#8c837c" stroke-width="1.5"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+        <text x="${padL - 8}" y="${midY - amp + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#242021">+Vref/2</text>
+        <text x="${padL - 8}" y="${midY + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#242021">0 V</text>
+        <text x="${padL - 8}" y="${midY + amp + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#242021">&minus;Vref/2</text>
+
+        <polyline points="${idealPts.join(" ")}" fill="none" stroke="#2b5b84" stroke-width="1.8" stroke-dasharray="6,4"/>
+        <polyline points="${zohPts.join(" ")}" fill="none" stroke="#d97757" stroke-width="2"/>
+        ${ftype !== "none" ? `<polyline points="${filteredPts.join(" ")}" fill="none" stroke="#2a7b76" stroke-width="2.8"/>` : ""}
+        ${sampleDots}
+      `;
+    }
+
+    function drawFreqDomain(fout, fs, ftype, fc) {
+      const svg = document.getElementById("freqSvg");
+      const W = 1060, H = 295;
+      const padL = 62, padR = 25, padT = 24, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxF = 45.0;
+      const minDb = -60.0;
+
+      const fToX = (f) => padL + (f / maxF) * plotW;
+      const dbToY = (db) => {
+        const clamped = Math.max(minDb, Math.min(3, db));
+        return padT + ((3 - clamped) / (3 - minDb)) * plotH;
+      };
+
+      let gridHtml = "";
+      for (let f = 0; f <= 45; f += 5) {
+        const x = fToX(f);
+        gridHtml += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${x}" y="${H - 16}" text-anchor="middle" font-family="monospace" font-size="11" fill="#5a5350">${f} kHz</text>`;
+      }
+      for (let db = 0; db >= -60; db -= 15) {
+        const y = dbToY(db);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e6e1da" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#5a5350">${db} dB</text>`;
+      }
+
+      const fNyq = Math.min(fs / 2, maxF);
+      const nyqW = fToX(fNyq) - padL;
+
+      let sincPts = [];
+      let filtPts = [];
+      for (let i = 0; i <= 450; i++) {
+        const f = (i / 450) * maxF;
+        const x = fToX(f);
+        const sVal = Math.abs(sinc(f / fs));
+        const sDb = 20 * Math.log10(Math.max(sVal, 1e-4));
+        sincPts.push(`${x.toFixed(1)},${dbToY(sDb).toFixed(1)}`);
+
+        const hVal = filterMag(f, fc, ftype);
+        const hDb = 20 * Math.log10(Math.max(hVal, 1e-4));
+        filtPts.push(`${x.toFixed(1)},${dbToY(hDb).toFixed(1)}`);
+      }
+
+      let tonesHtml = "";
+      const candidates = [{ f: fout, isFund: true, label: `fout (${fout.toFixed(1)}k)` }];
+      for (let k = 1; k <= 5; k++) {
+        const fLow = k * fs - fout;
+        const fHigh = k * fs + fout;
+        if (fLow > 0 && fLow <= maxF) candidates.push({ f: fLow, isFund: false, label: `${k}fs−fout` });
+        if (fHigh > 0 && fHigh <= maxF) candidates.push({ f: fHigh, isFund: false, label: `${k}fs+fout` });
+      }
+
+      candidates.forEach((c) => {
+        const x = fToX(c.f);
+        const mag = Math.abs(sinc(c.f / fs)) * filterMag(c.f, fc, ftype);
+        const db = 20 * Math.log10(Math.max(mag, 1e-4));
+        const yTop = dbToY(db);
+        const yBot = padT + plotH;
+        const color = c.isFund ? "#2a7b76" : "#d97757";
+        tonesHtml += `
+          <line x1="${x.toFixed(1)}" y1="${yBot}" x2="${x.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="${color}" stroke-width="4"/>
+          <circle cx="${x.toFixed(1)}" cy="${yTop.toFixed(1)}" r="4.5" fill="${color}"/>
+          <text x="${x.toFixed(1)}" y="${Math.max(padT + 11, yTop - 8).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="${color}">${c.label}</text>
+        `;
+      });
+
+      let nullsHtml = "";
+      for (let k = 1; k <= 3; k++) {
+        const fn = k * fs;
+        if (fn <= maxF) {
+          const xn = fToX(fn);
+          nullsHtml += `<text x="${xn}" y="${padT + plotH - 6}" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#2b5b84">${k}fs null</text>`;
+        }
+      }
+
+      svg.innerHTML = `
+        <rect x="${padL}" y="${padT}" width="${nyqW}" height="${plotH}" fill="#2a7b76" opacity="0.07"/>
+        <text x="${padL + 8}" y="${padT + 15}" font-family="sans-serif" font-size="11" font-weight="bold" fill="#2a7b76">Baseband Nyquist Zone (0 to fs/2)</text>
+        ${gridHtml}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#242021" stroke-width="2"/>
+
+        <polyline points="${sincPts.join(" ")}" fill="none" stroke="#2b5b84" stroke-width="1.8" stroke-dasharray="5,4"/>
+        ${ftype !== "none" ? `<polyline points="${filtPts.join(" ")}" fill="none" stroke="#242021" stroke-width="2.2"/>` : ""}
+        ${tonesHtml}
+        ${nullsHtml}
+      `;
+    }
+
+    function loop(now) {
+      if (!animating) return;
+      const dtSec = (now - lastTime) / 1000;
+      lastTime = now;
+      phase = (phase + dtSec * 2.2) % (2 * Math.PI);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    foutSlider.addEventListener("input", render);
+    fsSlider.addEventListener("input", render);
+    filterTypeSel.addEventListener("change", render);
+    fcSlider.addEventListener("input", render);
+
+    render();
+    requestAnimationFrame(loop);
+  </script>
+
+</body>
+</html>
